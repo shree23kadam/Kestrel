@@ -2,7 +2,7 @@
 
 **One download across multiple connections.** TwinPort splits a file into ranges, fetches them over selected Windows network adapters and puts the bytes back in order. For ZIP and TAR downloads, it can write the extracted files directly to a folder.
 
-[**Download TwinPort 2.1.0 · Windows x64**](https://github.com/shree23kadam/TwinPort/releases/download/v2.1.0/TwinPort-2.1.0.exe) · [All releases](https://github.com/shree23kadam/TwinPort/releases) · [What's new](CHANGELOG.md) · [Speed tests](BENCHMARKS.md)
+[**Download TwinPort 2.2.1 · Windows x64**](https://github.com/shree23kadam/TwinPort/releases/download/v2.2.1/TwinPort-2.2.1.exe) · [All releases](https://github.com/shree23kadam/TwinPort/releases) · [What's new](CHANGELOG.md) · [Speed tests](BENCHMARKS.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/dark.png">
@@ -24,10 +24,12 @@
 | Output | What TwinPort saves | After an interruption |
 | --- | --- | --- |
 | File | One file. Add the publisher's SHA-256 for verification. | Verified ranges can resume. Single streams restart. |
-| ZIP | A folder of unencrypted stored or Deflate entries. | Completed entries pass a CRC check before reuse. Partial entries restart. |
+| ZIP | A folder of unencrypted Stored, Deflate or Zstandard entries. | Completed entries pass a CRC check before reuse. Partial entries restart. |
 | TAR | Regular files and directories from TAR, gzip, bzip2 or xz archives. | Extraction restarts. Links and special entries are unsupported. |
 
-Parallel file downloads require byte ranges and either a strong ETag or an expected SHA-256. Otherwise TwinPort can fall back to a single stream. Both archive modes require byte ranges. Use trusted archives and allow enough space for the **expanded contents**. TwinPort stages the output without saving a second full archive.
+Parallel file downloads require byte ranges and either a strong ETag or an expected SHA-256. Otherwise TwinPort can fall back to a single stream. Both streaming modes require byte ranges. Use trusted archives and allow enough space for the **expanded contents**. TwinPort stages the output without saving a second full archive.
+
+**Advanced mode** downloads all volumes before extracting, so allow space for the archive and expanded files. Supply the first URL followed by the remaining parts in order. A supplied SHA-256 covers the first volume. For password-protected local archives use [Strata](https://github.com/shree23kadam/Strata).
 
 ## Getting the best speed
 
@@ -43,9 +45,10 @@ Wi-Fi and Ethernet on one router usually share an internet connection. TwinPort 
 In PowerShell, from the download folder, run
 
 ~~~powershell
-Get-FileHash .\TwinPort-2.1.0.exe -Algorithm SHA256
+Get-FileHash .\TwinPort-2.2.1.exe -Algorithm SHA256
 ~~~
 
 Compare the full hash with [SHA256SUMS.txt](SHA256SUMS.txt) or the release checksum. A match confirms the file matches the published build. The app is closed source. GitHub's automatic source archives contain this documentation and its assets.
 
 [Report a problem](https://github.com/shree23kadam/TwinPort/issues/new/choose) with the version, mode and steps to reproduce. Remove private URLs, filenames, IP addresses and local paths from screenshots or logs.
+
