@@ -1,0 +1,14 @@
+/.build-env/
+/build/
+/releases/
+/dist/
+__pycache__/
+*.py[cod]
+*.obj
+*.lib
+*.exp
+*.spec
+**/Core/Worker.exe
+**/Core/planner.dll
+.env
+.venv/

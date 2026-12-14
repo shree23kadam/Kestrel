@@ -1,5 +1,7 @@
 # Kestrel 3.0.0
 
+[Source code](versions/v3.0.0/) | [Build and test](BUILDING.md) | [MIT license](LICENSE) | [Third-party notices](THIRD_PARTY.md)
+
 [**Windows x64 installer**](https://github.com/shree23kadam/TwinPort/releases/download/v3.0.0/Kestrel-Setup-3.0.0.exe) | [Standalone EXE](https://github.com/shree23kadam/TwinPort/releases/download/v3.0.0/Kestrel-3.0.0.exe) | [Browser extension](https://github.com/shree23kadam/TwinPort/releases/download/v3.0.0/Send-to-Kestrel-3.0.0.zip) | [All releases](https://github.com/shree23kadam/TwinPort/releases) | [Changelog](CHANGELOG.md)
 
 Kestrel downloads parts of one file over multiple network adapters and puts the bytes back in order. It can extract supported ZIP and TAR archives as they arrive.
@@ -56,7 +58,15 @@ In PowerShell, from the download folder, run
 Get-FileHash .\Kestrel-Setup-3.0.0.exe -Algorithm SHA256
 ~~~
 
-Compare the full hash with [SHA256SUMS.txt](SHA256SUMS.txt) or the release checksum. A match confirms the file matches the published build. The app is closed source. GitHub's automatic source archives contain this documentation and its assets.
+Compare the full hash with [SHA256SUMS.txt](SHA256SUMS.txt) or the release checksum. A match confirms the file matches the published build.
+
+## Source and contributions
+
+Kestrel is open source under the [MIT license](LICENSE). Download the [complete 3.0.0 source ZIP](https://github.com/shree23kadam/TwinPort/archive/refs/tags/v3.0.0-source.zip) or clone this repository. The original v3.0.0 release tag predates the source publication.
+
+The [source directory](versions/v3.0.0/) contains the Python downloader and desktop app, HTML interface, [C++ planner and C# extraction worker](versions/v3.0.0/Core/), [browser extension](versions/v3.0.0/Browser/), tests, packaging scripts and Windows installer definition. See the [build guide](BUILDING.md) to compile and run the tests.
+
+Pull requests are welcome. Include a regression test for bug fixes and describe the Windows configuration you tested. Keep personal URLs, credentials, download histories and generated builds out of commits. Bundled dependencies retain [their own license terms](THIRD_PARTY.md).
 
 [Report a problem](https://github.com/shree23kadam/TwinPort/issues/new/choose) with the version, mode and steps to reproduce. Remove private URLs, filenames, IP addresses and local paths from screenshots or logs.
 
