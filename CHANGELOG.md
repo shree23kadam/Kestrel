@@ -2,6 +2,14 @@
 
 Finish existing jobs in their original version before switching. Each version uses its own local state.
 
+## [2.6.0](https://github.com/shree23kadam/TwinPort/releases/tag/v2.6.0)
+
+TwinPort now assigns larger ranges to available workers and starts fewer threads for small files. On Windows, direct range downloads of 8 MiB or more can overlap up to eight disk writes. TwinPort checks completed write lengths before saving a checkpoint.
+
+Since 2.2.1, the app also adds per-adapter speed limits, daily and monthly allowances, selective ZIP extraction, optional HTTP/2 and HTTP/3 for HTTPS ranges, a local dashboard and torrent support. Use an unmetered connection for torrents. Peers can see your IP and transfers may upload data.
+
+**Upgrading** — Finish saved jobs in the original app. Version 2.6.0 starts with a separate queue and settings. Set your mobile data limits again before downloading.
+
 ## [2.2.1](https://github.com/shree23kadam/TwinPort/releases/tag/v2.2.1)
 
 Adds direct extraction of Zstandard-compressed ZIP entries alongside Stored and Deflate entries. Advanced extraction still downloads the archive first.
