@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Send to Kestrel",
+  "version": "3.0.1",
+  "description": "Review downloads with Kestrel. Click the extension icon to enable automatic prompts.",
+  "permissions": [
+    "contextMenus",
+    "notifications",
+    "storage"
+  ],
+  "optional_permissions": [
+    "downloads"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:49361/*"
+  ],
+  "action": {
+    "default_title": "Toggle automatic Kestrel prompts",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "send.js"
+  },
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}

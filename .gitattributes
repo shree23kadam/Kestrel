@@ -3,3 +3,4 @@ versions/v3.0.0/** -text
 *.dll binary
 *.ico binary
 *.png binary
+versions/v3.0.1/** -text

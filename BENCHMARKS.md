@@ -1,14 +1,14 @@
-# TwinPort 2.6.0 transfer tests
+# Kestrel 2.6.0 transfer tests
 
-These Windows x64 tests used a local HTTP/1.1 range server with a strong ETag and one loopback connection. We compared TwinPort in Smart mode with the [Plexo 1.0.0 transfer engine](https://github.com/anmolkapil/plexo/tree/eff2c2c9d63a736f4413a8e693e02794b861a21e) running in a Node harness. The harness supplied a 1,024-byte probe and simulated Electron callbacks. Timings cover the initial probe through file publication. Desktop UI, application startup and the independent final hash check are excluded.
+These Windows x64 tests used a local HTTP/1.1 range server with a strong ETag and one loopback connection. We compared Kestrel in Smart mode with the [Plexo 1.0.0 transfer engine](https://github.com/anmolkapil/plexo/tree/eff2c2c9d63a736f4413a8e693e02794b861a21e) running in a Node harness. The harness supplied a 1,024-byte probe and simulated Electron callbacks. Timings cover the initial probe through file publication. Desktop UI, application startup and the independent final hash check are excluded.
 
-| Size | TwinPort time | Plexo time | TwinPort CPU seconds | Plexo CPU seconds | TwinPort peak RAM | Plexo peak RAM |
+| Size | Kestrel time | Plexo time | Kestrel CPU seconds | Plexo CPU seconds | Kestrel peak RAM | Plexo peak RAM |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 GB | 4.12 s | 10.05 s | 4.67 | 3.55 | 72.6 MiB | 127.8 MiB |
 | 5 GB | 91.38 s | 97.59 s | 22.48 | 15.59 | 76.9 MiB | 138.5 MiB |
 | 10 GB | 191.15 s | 205.30 s | 46.34 | 29.84 | 80.3 MiB | 128.3 MiB |
 
-Each large file ran once per engine, alternating which engine went first. TwinPort finished sooner and used less peak memory in these runs. Plexo used fewer requests and less CPU time. Across four paired runs per small file, median times for TwinPort and Plexo were 26.5 and 54.3 ms for 1 MB, and 147.4 and 434.4 ms for 32 MB. All 22 outputs matched the reference length and SHA-256 digest.
+Each large file ran once per engine, alternating which engine went first. Kestrel finished sooner and used less peak memory in these runs. Plexo used fewer requests and less CPU time. Across four paired runs per small file, median times for Kestrel and Plexo were 26.5 and 54.3 ms for 1 MB, and 147.4 and 434.4 ms for 32 MB. All 22 outputs matched the reference length and SHA-256 digest.
 
 Local storage and caching affect these timings. They cannot predict internet speeds, mobile data costs or performance across multiple adapters.
 
@@ -39,4 +39,4 @@ Each of the 21 trials read 48 MiB of a public Acer download into memory. SHA-256
 
 To compare your setup, use the same large direct link and alternate between a single home adapter, both home adapters, and one home adapter plus a cellular tether. Repeat each configuration, watching data usage. Compare elapsed time as well as peak speed.
 
-[Back to TwinPort](README.md)
+[Back to Kestrel](README.md)

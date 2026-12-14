@@ -5,7 +5,7 @@ title: ""
 labels: bug
 ---
 
-**TwinPort version and Windows version**
+**Kestrel version and Windows version**
 
 **Mode and connection types**  
 File, ZIP or TAR. Mention whether adapters share a router.
