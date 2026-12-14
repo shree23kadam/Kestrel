@@ -1,6 +1,10 @@
-# TwinPort releases
+# Kestrel and TwinPort releases
 
 Finish existing jobs in their original version before switching. Each version uses its own local state.
+
+## [3.0.0](https://github.com/shree23kadam/TwinPort/releases/tag/v3.0.0)
+
+TwinPort is now **Kestrel**. Version 3.0.0 adds a Windows installer for your account, Start menu shortcuts and an optional desktop shortcut.
 
 ## [2.6.0](https://github.com/shree23kadam/TwinPort/releases/tag/v2.6.0)
 
