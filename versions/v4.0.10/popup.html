@@ -1,0 +1,31 @@
+<!doctype html><meta charset=utf-8><style>
+*{box-sizing:border-box}body{margin:20px 24px;color:#182340;background:#f7f9ff;font:14px Segoe UI;--line:#d4daeb;--paper:white;--hint:#526485}body.dark{background:#101626;color:#eef2ff;--line:#394360;--paper:#1b2439;--hint:#b3bfdd;color-scheme:dark}h2{font-size:21px;margin:0 0 3px}small,label{color:var(--hint);font-weight:500}label{display:block;margin:12px 0 5px}input,button,select{font:inherit;padding:8px 11px;background:var(--paper);border:1px solid var(--line);border-radius:9px;color:inherit;min-width:0}input,select{width:100%}input[type=checkbox]{width:auto;accent-color:#6545df;vertical-align:middle}button{cursor:pointer;font-weight:600;white-space:nowrap}button:hover{border-color:#9076ff}.primary{background:#6046db;color:white;border-color:transparent}.row,footer{display:flex;gap:9px}footer{justify-content:end;margin-top:14px}#error{color:#e55247;font-size:13px}small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}b{color:#10ae96}[hidden]{display:none}
+</style>
+<h2 id=heading>New download</h2><small id=site></small>
+<label for=name>File name</label><input id=name>
+<label for=folder>Save in</label><div class=row><input id=folder><button id=browse>Browse</button></div>
+<div id=options><label for=adapter>Connection</label><select id=adapter></select>
+<label><input id=remember type=checkbox> Always start automatically with my defaults</label></div>
+<label hidden id=again><input id=hide type=checkbox> Don’t show this again</label>
+<div id=error role=alert></div>
+<footer><button id=cancel>Cancel</button><button id=later>Download later</button><button class=primary id=start>Start download</button></footer>
+<script>
+const el=id=>document.getElementById(id);
+window.addEventListener('pywebviewready',async()=>{
+const api=pywebview.api,d=await api.info();
+document.body.className=d.theme;el('site').textContent=d.site;el('name').value=d.name;el('folder').value=d.folder;
+for(const n of d.links)el('adapter').add(new Option(n,n))
+if(d.done){
+ el('heading').innerHTML='<b>✓</b> Download complete';el('name').readOnly=el('folder').readOnly=true;el('options').hidden=el('browse').hidden=true;el('again').hidden=false;
+ el('cancel').textContent='Close';el('later').textContent='Open folder';el('start').textContent='Open';
+}
+el('browse').onclick=async()=>{let v=await api.browse();if(v)el('folder').value=v}
+for(const id of ['cancel','later','start'])el(id).onclick=async()=>{
+ document.querySelectorAll('footer button').forEach(b=>b.disabled=true)
+ let msg=await api.finish(id,el('name').value,el('folder').value,el('adapter').value,d.done?el('hide').checked:el('remember').checked)
+ if(msg){el('error').textContent=msg;document.querySelectorAll('footer button').forEach(b=>b.disabled=false)}
+}
+document.onkeydown=e=>{if(e.key==='Escape')el('cancel').click()}
+document.body.dataset.ready='yes'
+})
+</script>
