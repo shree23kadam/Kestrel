@@ -1,0 +1,8 @@
+{
+"manifest_version":3,"name":"Send to TwinPort","version":"2.5.0",
+"description":"Review downloads with TwinPort. Click the extension icon to enable automatic prompts.",
+"permissions":["contextMenus","notifications","storage"],"optional_permissions":["downloads"],
+"host_permissions":["http://127.0.0.1:49340/*"],
+"action":{"default_title":"Toggle automatic TwinPort prompts"},
+"background":{"service_worker":"send.js"}
+}
