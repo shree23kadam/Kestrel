@@ -1,44 +1,113 @@
-# Kestrel releases
+# Kestrel release history
 
-Finish existing jobs in their original version before switching. Each version uses its own local state.
+## [v4.0.12 - Direct Brave capture and cleaner ZIP folders](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.12)
 
-## [3.0.1](https://github.com/shree23kadam/Kestrel/releases/tag/v3.0.1)
+Hand eligible archive and installer clicks to Kestrel before Brave starts a download. Direct ZIP extraction uses the server filename or link name. Atlas.2.zip becomes Atlas.2, and an existing folder gets a numbered copy such as Atlas.2 (1).
 
-The installer, browser extension, repository links and documentation now use Kestrel consistently. Load the matching extension for this version. The download and extraction engines are unchanged.
+## [v4.0.11 - Multi-network quick setup](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.11)
 
-## [3.0.0](https://github.com/shree23kadam/Kestrel/releases/tag/v3.0.0)
+Select multiple adapters and refresh connections right in the compact prompt. Choose from five output options and six connection strategies. Kestrel asks again when a remembered adapter is missing.
 
-Version 3.0.0 adds a Windows installer for your account, Start menu shortcuts and an optional desktop shortcut.
+## [v4.0.10 - Compact download windows](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.10)
 
-## [2.6.0](https://github.com/shree23kadam/Kestrel/releases/tag/v2.6.0)
+Confirm a new download or open the finished file without bringing up the full dashboard. Group preferences by tab and choose whether future transfers should start with your defaults.
 
-Kestrel now assigns larger ranges to available workers and starts fewer threads for small files. On Windows, direct range downloads of 8 MiB or more can overlap up to eight disk writes. Kestrel checks completed write lengths before saving a checkpoint.
+## [v4.0.9 - Paired browser capture](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.9)
 
-Since 2.2.1, the app also adds per-adapter speed limits, daily and monthly allowances, selective ZIP extraction, optional HTTP/2 and HTTP/3 for HTTPS ranges, a local dashboard and torrent support. Use an unmetered connection for torrents. Peers can see your IP and transfers may upload data.
+Pair the browser extension with Kestrel to hand off eligible downloads. Use the matching extension and review capture preferences in the browser.
 
-**Upgrading** — Finish saved jobs in the original app. Version 2.6.0 starts with a separate queue and settings. Set your mobile data limits again before downloading.
+## [v4.0.8 - Live connection editing](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.8)
 
-## [2.2.1](https://github.com/shree23kadam/Kestrel/releases/tag/v2.2.1)
+Add or remove adapters during compatible file and ZIP transfers without stopping the job. When a range slows to a trickle, Kestrel can retry just the missing tail to reduce repeated data.
 
-Adds direct extraction of Zstandard-compressed ZIP entries alongside Stored and Deflate entries. Advanced extraction still downloads the archive first.
+## [v4.0.7 - ZIP folder tree and cancellation](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.7)
 
-## [2.2.0](https://github.com/shree23kadam/Kestrel/releases/tag/v2.2.0)
+Expand folders and select files by directory instead of scrolling through full archive paths. Cancel a running or paused transfer directly from its controls.
 
-Adds Advanced extraction for multipart archives. This mode stores the archive before extraction and needs temporary disk space. Streaming ZIP and TAR remain available.
+## [v4.0.6-hotfix - Parallel reads for selected ZIP files](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.6-hotfix)
 
-## [2.1.0 · Adaptive scheduling](https://github.com/shree23kadam/Kestrel/releases/tag/v2.1.0)
+Fetch multiple ranges inside a selected ZIP entry while respecting its boundary. The dashboard identifies adapters refused with HTTP 403. This separately archived hotfix displays 4.0.6 in the app.
 
-Adapters sharing a gateway share a request pool. Independent routes ramp up separately. Requests adjust from 512 KiB to 4 MiB. Eligible transfers can retry a delayed block on another adapter, which may use extra data. The dashboard shows smoother speeds and finer progress updates.
+## [v4.0.6 - File removal choices and live progress](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.6)
 
-## [2.0.1 · Numbered copies](https://github.com/shree23kadam/Kestrel/releases/tag/v2.0.1)
+Remove a transfer record while keeping its files, or explicitly choose to delete the output. The dashboard shows when the transfer display last updated.
 
-When the target file or extraction folder exists, Kestrel keeps it and gives the new copy a numbered name. History shows the final destination.
+## [v4.0.5 - Continuity during reconnects](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.5)
 
-## [2.0.0 · Desktop dashboard](https://github.com/shree23kadam/Kestrel/releases/tag/v2.0.0)
+Keep a healthy ZIP stream running when another adapter goes offline and returns. A change on a secondary connection no longer forces that stream to start over.
 
-Adds light and dark themes, a queue, scheduled starts, saved jobs, transfer reports, speed limits, adapter budgets, direct TAR extraction and optional Chrome or Edge integration.
+## [v4.0.4 - Connection fallback](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.4)
 
-## [1.0.0 · First Windows release](https://github.com/shree23kadam/Kestrel/releases/tag/v1.0.0)
+Continue on an accepted connection when the host returns HTTP 403 on another. Kestrel skips the refused route for that transfer. The host still controls which networks can access the file.
 
-Download across multiple IPv4 adapters, pause individual connections or the whole job in the current session, verify files using SHA-256 and extract supported ZIP files directly to a folder.
+## [v4.0.3 - Refresh without losing your place](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.3)
 
+Connect a hotspot or cable and refresh the adapter list without retyping your URL. A naming conflict in the Refresh handler is resolved. Both installer and standalone builds are available.
+
+## [v4.0.2 - Connection refresh preview](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.2)
+
+Rescan adapters directly from the download form while keeping your inputs. This archive contains the standalone build. Choose 4.0.3 for the corrected Refresh action and Windows installer.
+
+## [v4.0.1 - Remembered appearance](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.1)
+
+Choose light or dark mode once and keep it across launches. Light mode now stays selected when you reopen the app.
+
+## [v4.0.0 - A new download dashboard](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.0)
+
+Review browser downloads, monitor connections and set a shared speed limit from the redesigned desktop app. Choose whether Kestrel starts with Windows. The 4.x series focuses on downloads and retires experimental Steam routing.
+
+## [v3.1.1 - Continuous routing preview](https://github.com/shree23kadam/Kestrel/releases/tag/v3.1.1)
+
+Keep experimental Steam cache routing active between downloads without a time or data cap. Stop manually, exit Steam or Kestrel, or disconnect a selected adapter to end routing. System routes affect other apps using those IPs. Mobile charges may apply.
+
+## [v3.1.0 - Steam cache monitor preview](https://github.com/shree23kadam/Kestrel/releases/tag/v3.1.0)
+
+See active Steam cache connections and adapter traffic in one view. Experimental IPv4 routes require administrator approval and affect other apps using the same IPs. Steam chooses its connections. This preview ended with the 4.0 redesign.
+
+## [v3.0.1 - A unified Kestrel identity](https://github.com/shree23kadam/Kestrel/releases/tag/v3.0.1)
+
+Find the same name across setup, documentation and browser tools. Use the matching extension to send links to the desktop app.
+
+## [v3.0.0 - Windows installer](https://github.com/shree23kadam/Kestrel/releases/tag/v3.0.0)
+
+Install Kestrel for your Windows account and launch it from the Start menu. Choose a desktop shortcut during setup. Original project code is available under MIT.
+
+## [v2.6.0 - Overlapping disk writes](https://github.com/shree23kadam/Kestrel/releases/tag/v2.6.0)
+
+Keep large file transfers moving with up to eight writes in flight. Small downloads use fewer workers. Kestrel checks write lengths before checkpointing.
+
+## [v2.5.0 - Native range planning](https://github.com/shree23kadam/Kestrel/releases/tag/v2.5.0)
+
+Group neighboring byte ranges with the new C++ planner. The portable planner remains available as a fallback. Parity tests check that both planners agree.
+
+## [v2.4.0 - Selective ZIP downloads and data controls](https://github.com/shree23kadam/Kestrel/releases/tag/v2.4.0)
+
+Pick the ZIP entries you need and set adapter speeds and daily or monthly allowances. Try native HTTP/2 or HTTP/3 for HTTPS ranges. Optional torrent transfers use one unmetered interface and can upload data and expose your IP to peers.
+
+## [v2.3.0 - Automatic output and link recovery](https://github.com/shree23kadam/Kestrel/releases/tag/v2.3.0)
+
+Let Kestrel choose between a saved file and direct ZIP extraction. Replace an expired URL with identity checks before reuse, retry a password or choose a scheduling strategy.
+
+## [v2.2.1 - Streaming Zstandard ZIPs](https://github.com/shree23kadam/Kestrel/releases/tag/v2.2.1)
+
+Extract Zstandard ZIP entries while downloading. Stored and Deflate entries work in the same streaming workflow.
+
+## [v2.2.0 - Multipart extraction](https://github.com/shree23kadam/Kestrel/releases/tag/v2.2.0)
+
+Bring split RAR and 7z volumes together in Advanced mode. Enter the parts in order and supply a password if needed. Reserve space for both the archive and its contents.
+
+## [v2.1.0 - Adaptive scheduling](https://github.com/shree23kadam/Kestrel/releases/tag/v2.1.0)
+
+Let each independent connection ramp up at its own pace. Shared gateways use a common request pool and range sizes adapt between 512 KiB and 4 MiB.
+
+## [v2.0.1 - Numbered copies](https://github.com/shree23kadam/Kestrel/releases/tag/v2.0.1)
+
+Keep both downloads when a file or folder name is already in use. History shows the destination Kestrel chose.
+
+## [v2.0.0 - Desktop dashboard and queue](https://github.com/shree23kadam/Kestrel/releases/tag/v2.0.0)
+
+Plan a queue with scheduled starts, speed limits and data budgets. Review transfer reports, switch themes and send links from your browser.
+
+## [v1.0.0 - Multi-network downloads](https://github.com/shree23kadam/Kestrel/releases/tag/v1.0.0)
+
+Split one file across multiple IPv4 connections and pause individual adapters as needed. Extract ZIP entries as they arrive or verify a saved file against its publisher's SHA-256.
