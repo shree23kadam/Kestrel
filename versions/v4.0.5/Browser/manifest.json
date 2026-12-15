@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Send to Kestrel",
+  "version": "4.0.5",
+  "description": "Send direct links to Kestrel 4 or pause eligible downloads for review.",
+  "permissions": [
+    "contextMenus",
+    "notifications",
+    "storage"
+  ],
+  "optional_permissions": [
+    "downloads"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:49371/*"
+  ],
+  "action": {
+    "default_title": "Kestrel capture settings",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    },
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "send.js"
+  },
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}
+
