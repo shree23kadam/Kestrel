@@ -1,0 +1,252 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'unsafe-eval'; img-src data:"><title>Kestrel</title><style>
+*{box-sizing:border-box}body{--bg:#f4f6fc;--paper:#fff;--ink:#182341;--sub:#596785;--line:#dfe4ef;--soft:#eef1fc;--blue:#b33a0b;--cta:#ba390b;--green:#007965;--red:#ae344a;margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 'Segoe UI Variable','Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+body.dark{color-scheme:dark;--bg:#101627;--paper:#192137;--ink:#eef2ff;--sub:#acbad2;--line:#303c55;--soft:#252f4c;--blue:#ffa570;--cta:#c33b09;--red:#ff9bad;--green:#66e0c0}
+button,input,select{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:0}button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;white-space:nowrap;transition:background .16s,box-shadow .16s}button:hover{background:var(--soft)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #799bff;outline-offset:2px}button:disabled{opacity:.56;cursor:default}button.primary{background:var(--cta);color:white;border-color:transparent;box-shadow:0 4px 10px #c33b0925}button.primary:hover{background:#9f310a}button.mini{padding:6px 11px;font-size:13px}.danger{color:var(--red)}svg{vertical-align:middle;flex:none}aside{position:fixed;inset:0 auto 0 0;width:206px;display:flex;flex-direction:column;padding:26px 15px 20px;background:#121c38;color:#b9c6e3;overflow:auto}.brand{display:flex;align-items:center;gap:11px;font-size:22px;color:white;letter-spacing:-.8px;font-weight:650;padding:0 9px 36px}.brand svg{flex:none}
+aside button{color:inherit;border:none;background:none;justify-content:flex-start;padding:12px 14px;gap:13px;width:100%;margin-bottom:4px;font-weight:500}aside button:hover,aside button.on{background:#263458;color:white}aside button.on{background:#304174;box-shadow:inset 3px 0 #91a5ff}aside button i{font-style:normal;margin-left:auto;color:#dce5ff;font-size:12px}aside footer{margin-top:auto;padding-top:30px}aside small{display:block;color:#a0afd1;font-size:12px;border-top:1px solid #31405f;padding:18px 12px 0;margin-top:13px}
+main{margin-left:206px;padding:30px clamp(20px,3.2vw,55px);max-width:1560px}header,.row,.between{display:flex;align-items:center;gap:12px}.between,header{justify-content:space-between}header{margin-bottom:24px}h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:-1px;line-height:1.32}h2{font-size:18px;letter-spacing:-.35px}h3{font-size:15px}p,small,.muted{color:var(--sub)}small{font-size:12.5px}header p{margin-top:5px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:20px 22px;box-shadow:0 3px 9px #28377504}.split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(285px,1fr);gap:16px}.activity{position:relative;overflow:hidden}.big{font-size:34px;letter-spacing:-1.4px;font-weight:650}.big small{letter-spacing:0;font-size:15px;font-weight:500}.graph{height:104px;margin:8px 0 2px;display:block;width:100%}.dot{display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:9px}.device{padding:13px 0;border-bottom:1px solid var(--line)}.device:last-child{border:0;padding-bottom:0}.chip{padding:4px 9px;background:var(--soft);color:var(--blue);font-size:12px;font-weight:600;border-radius:8px;white-space:nowrap}.chip.Complete,.chip.Running{color:var(--green)}.chip.Failed{color:var(--red)}
+.strip{display:flex;gap:18px;flex-wrap:wrap;margin:16px 0 26px;color:var(--sub);font-size:13px}.strip b{color:var(--ink);font-weight:600}.strip span{display:flex;align-items:center;gap:7px}.heading{margin:22px 0 13px}.empty{text-align:center;padding:30px 15px}.empty h2{margin:8px 0}.empty p{max-width:430px;margin:auto}.empty button{margin-top:17px}.job{margin-bottom:14px}.job h3,.clip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.grow{flex:1;min-width:0}.track{background:var(--soft);height:7px;margin:9px 0;border-radius:10px;overflow:hidden}.track div{height:100%;background:var(--blue);border-radius:10px}.track.output div{background:#0aa789}.job .meta{font-size:13px;margin-top:15px}.job .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.job .detail{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}.detail .between{font-size:13px;margin-top:8px;flex-wrap:wrap}
+label{font-weight:600;display:block;font-size:13px;margin:14px 0 6px}input,select{width:100%;font-weight:400}input[type=checkbox]{width:17px;height:17px;accent-color:var(--cta);flex:none}input[type=number]{max-width:160px}dialog{color:var(--ink);background:var(--paper);border:none;border-radius:20px;width:min(610px,94vw);padding:25px 28px;max-height:95vh;box-shadow:0 20px 80px #080e2940}dialog::backdrop{background:#0b133a75;backdrop-filter:blur(4px)}form footer{display:flex;justify-content:flex-end;gap:10px;margin-top:23px}form .device{padding:8px 0}form .device label{margin:0}details{margin-top:15px}summary{cursor:pointer;font-weight:600;color:var(--blue)}.settings p{margin:6px 0 14px;max-width:75ch}.settings section{padding-bottom:22px;margin-bottom:20px;border-bottom:1px solid var(--line)}.settings section:last-child{border:0;margin:0;padding:0}#toast{position:fixed;bottom:24px;right:24px;z-index:10;background:#302b50;color:white;padding:13px 18px;border-radius:11px;max-width:480px;box-shadow:0 5px 20px #0002}.wrap{overflow-wrap:anywhere}.iconbtn{padding:8px;border:0;background:none}.warn{color:var(--red);margin:10px 0}.wide{width:100%}[hidden]{display:none!important}
+@media(max-width:1000px){aside{width:172px;padding:20px 9px}aside button{gap:9px;padding:11px 8px}.brand{padding-left:4px}main{margin-left:172px;padding:22px 16px}.panel{padding:16px}.split{grid-template-columns:minmax(0,1fr) minmax(242px,1fr);gap:10px}.strip{gap:10px}header p{font-size:13px}}
+@media(max-width:840px){aside{width:65px}aside span,aside small,aside i{display:none}.brand{padding-left:4px}aside button{justify-content:center}main{margin-left:65px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><style>
+.spark{width:110px;flex:none}.spark .graph{height:30px;margin:0;width:100%}
+#powerbar:not([hidden]){display:flex;align-items:center;justify-content:space-between;background:var(--soft);padding:12px;border-radius:14px;margin:10px 0}
+.activity{background:linear-gradient(125deg,var(--paper) 50%,var(--soft))}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px 0;font-size:13px;font-variant-numeric:tabular-nums}
+#replace textarea{width:100%;background:var(--paper);color:inherit;border-radius:8px;padding:10px}
+#choices select{width:100px}.job .detail>.between{flex-wrap:wrap}
+</style></head>
+<body><aside><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 380" width="38" height="38">
+<defs>
+<linearGradient id="wing" x2="1" y2=".2"><stop stop-color="#ff2312"/><stop offset="1" stop-color="#ff550b"/></linearGradient>
+<linearGradient id="beak" x2="1" y2="0"><stop stop-color="#ff4a00"/><stop offset="1" stop-color="#ff9b00"/></linearGradient>
+</defs>
+<path fill="#100f15" d="M148 100L325 135 352 175 215 191Z"/>
+<path fill="url(#wing)" d="M11 56Q360 102 329 165Q250 128 11 56M157 105L40 153 159 146 15 318 234 181 275 177Q239 165 157 105"/>
+<path fill="#fff" d="M243 146L292 163Q268 171 243 146"/>
+<path fill="url(#beak)" d="M151 318Q211 216 275 177L329 165Q380 192 353 251Q352 172 151 318"/>
+</svg><span>Kestrel</span></div><nav id="nav"></nav><footer><div id="tools"></div><small>Version 3.1.1</small></footer></aside>
+<main><header><div><h1 id="title">Downloads</h1><p id="subtitle"></p></div><button class="primary" id="add" onclick="edit()">＋ New download</button></header>
+<div id="powerbar" hidden><b id="powertext"></b><button onclick="call('power',false)">Cancel shutdown</button></div><div id="warning" class="warn"></div><div id="dashboard"></div><div id="jobs"></div><section id="steam" hidden>
+<div class="panel settings">
+<div class="between"><h2>Steam Accelerator <small> · Experimental</small></h2><button onclick="call('steamOpen')">Open Steam downloads ↗</button></div>
+<p id="steamInfo">Checking Steam…</p>
+<div class="between"><b id="steamNote">Monitoring only</b><small id="steamRate"></small></div>
+<div id="steamGraph"></div>
+<small>All traffic received by each adapter · last 60 samples. Cache counts show live Steam connections by server.</small>
+<div id="steamLinks"></div>
+<p id="steamHelp"></p>
+<h3>Unlimited routing</h3>
+<p>Applies to new IPv4 connections to known Steam caches. Windows routes affect every app using those IPs. Existing Steam connections can stay on their original adapter.</p>
+<p>No time or data limit. Routing stays on between downloads until you stop it, quit Steam or Kestrel, or lose a selected connection. Mobile data charges may apply.</p>
+<label class="row"><input type="checkbox" id="steamConsent">Allow temporary system routes and possible mobile data charges</label>
+<div class="between"><button class="primary" id="steamStart" disabled onclick="steamAction()">Enable routing</button><button onclick="call('refresh')">Refresh adapters</button></div>
+</div>
+<details class="panel"><summary id="steamSummary">Steam cache history</summary><div id="steamHosts"></div></details>
+</section><div id="settings" hidden class="settings panel">
+<section><h2>Windows integration</h2><p>Review copied HTTP links before downloading. Clipboard monitoring ends when you quit.</p><button id="watch" onclick="call('watch',!state.watch)">Watch clipboard</button><p>Add Review in Kestrel to the right-click menu for Internet shortcuts (.url).</p><button onclick="call('menu',true).then(v=>v&&notify('Shortcut menu installed'))">Add menu</button> <button onclick="call('menu',false).then(v=>v&&notify('Shortcut menu removed'))">Remove menu</button></section>
+<section><h2>After downloads</h2><p>Shut down Windows 60 seconds after the current queue succeeds. Save other work first. A failure, saved job or new transfer cancels this request.</p><button onclick="if(confirm('Shut down this PC after successful downloads?'))call('power',true)">Enable for this queue</button></section>
+<section><h2>Parallel downloads</h2><p>How many queued jobs can start together? Paused transfers release a slot. Reducing this limit does not interrupt active transfers.</p><select id="concurrent" style="width:160px" onchange="call('limit',this.value)"></select></section>
+<section><h2>Send from Brave, Chrome or Edge</h2><p>Open the extension folder below. In your browser’s Extensions manager, enable Developer mode and choose Load unpacked. Select the Browser folder. Right-click a link and choose “Send link to Kestrel” while this app is open. Review the URL before starting.</p><button onclick="call('extension')">Open extension folder</button></section>
+<section><h2>Connection profiles</h2><p>Set shared limits across jobs. Group connections that share broadband, or give separate routers distinct names. Empty groups use gateway detection.</p><button onclick="profiles()">Manage adapters</button></section>
+<section><h2>Live dashboard</h2><p>View and pause transfers in a private browser session on this computer.</p><button onclick="call('dashboard')">Open dashboard</button></section>
+<section><h2>Local records</h2><p>Reports and one-second event logs are stored on this PC. Pending URLs are encrypted for your Windows account. Remove a job to delete its logs and any incomplete output.</p><button onclick="call('reports')">Open reports folder</button></section>
+<section><h2>Adaptive scheduling</h2><p>Connections marked Shared gateway share a pool of download requests. The faster adapter takes more work while both stay available. A different gateway gets its own pool. You can pause any adapter during a transfer.</p></section><section><h2>Recovery</h2><p>Save a job or close Kestrel to keep verified progress. Resume saved jobs after reopening. Scheduled jobs start while Kestrel is running. Keep it in the tray for unattended transfers.</p></section></div></main>
+<dialog id="profiles"><div class="between"><h2>Connection profiles</h2><button onclick="$('profiles').close()">Done</button></div><p>Zero means unlimited. Daily and monthly counters use local calendar time and payload bytes. Rate and latency are learned from real range transfers.</p><div id="profileRows"></div></dialog>
+<dialog id="modal"><form id="form"><div class="between"><h2 id="formtitle">New download</h2><button type="button" class="iconbtn" onclick="closeDialog()" aria-label="Close">✕</button></div>
+<div id="basic"><label for="url">Source · one URL per line for a batch</label><textarea id="url" rows=2 style="width:100%;background:var(--paper);color:inherit;border-radius:10px;padding:10px" placeholder="https://…" autocomplete="off" oninput="clearPreview()"></textarea>
+<div id="torrentOptions" hidden><button type=button onclick="pickTorrent()">Choose .torrent</button> or paste a magnet link above. P2P shares pieces and exposes your IP to peers. Choose one unmetered adapter.</div>
+<div id="zipOptions" hidden><button type=button onclick="inspectZip()">Preview ZIP and select files</button><p id="estimate"></p><div id="zipRows" style="max-height:170px;overflow:auto"></div></div>
+<div id="protoRow"><label for="proto">Range transport</label><select id="proto"><option value="standard">Standard · HTTP/1.1</option><option value="h2">Native · prefer HTTP/2</option><option value="h3">Native · try HTTP/3</option></select><small>Native transport uses source IP binding for HTTPS ranges and permits protocol fallback.</small></div>
+<label for="folder">Save in</label><div class="row"><input id="folder"><button type="button" onclick="browse()">Browse</button></div>
+<div class="row"><div class="grow"><label for="mode">Output</label><select id="mode" onchange="modeChanged()"><option value=file>Save file</option><option value=torrent>BitTorrent · magnet or .torrent</option><option value=auto>Auto · detect archive or save file</option><option value=advanced>Advanced · ZIP / RAR / 7z / multipart</option><option value=zip>Extract ZIP directly · includes Zstandard</option><option value=tar>Extract TAR / TAR.GZ / XZ / BZ2</option></select></div><div class="grow"><label for="name">File or folder name</label><input id="name" placeholder="Automatic"></div></div><small><span id="volumes" hidden>Advanced mode downloads all volumes before extraction. Allow space for both. Use the first volume URL above.<label for="parts">Additional volume URLs in order · one per line</label><textarea id="parts" rows="3" style="width:100%;background:var(--paper);color:inherit" placeholder="https://…/game.part02.rar"></textarea></span>Existing files and folders stay intact. Copies get a number like (1) or (2).</small></div>
+<label for="strategy">Connection strategy</label><select id="strategy" onchange="strategyChanged()"><option value=smart>Smart automatic</option><option value=max>Maximum speed</option><option value=saver>Data saver · prefer unlimited</option><option value=stable>Stability · fewer requests</option><option value=failover>Failover · one link at a time</option><option value=custom>Custom · select workers per link</option></select>
+<div class="between heading"><h3>Connections</h3><small>Job budget in MiB · blank for unlimited</small></div><div id="choices"></div>
+<small>Budgets count received payload and retries. Includes probe bytes. Carrier overhead and unread buffered data are excluded.</small>
+<details id="advanced"><summary>Speed, schedule and verification</summary>
+<label for="rate">Combined speed limit for this job (MiB/s)</label><input id="rate" type="number" min="0" step="0.1" placeholder="Unlimited">
+<div id="optional"><label><input type=checkbox id="strict"> Strict integrity · require strong ETag or trusted SHA-256</label><div id="passrow"><label for="password">Archive password · memory only</label><input id="password" type=password autocomplete="off"><small>Auto stages archives with passwords or expected hashes. Staging requires space for the archive and its output.</small></div><label for="when">Start at local time</label><input id="when" type="datetime-local">
+<label for="sha">Expected SHA-256 · file or first volume</label><input id="sha" placeholder="64 hexadecimal characters"></div></details>
+<p id="issue" role="alert" class="warn"></p>
+<footer><button type=button onclick="closeDialog()">Cancel</button><button class="primary" id="submit">Start download</button></footer></form></dialog>
+<dialog id="replace"><form id="renew"><h2>Update download</h2><label for="replacement">Replacement URL · leave blank to keep current link</label><textarea id="replacement" rows=4 placeholder="One URL per volume, in order"></textarea><label for="key">Archive password · optional</label><input id="key" type=password autocomplete="off"><p>Resume checks saved data before continuing.</p><footer><button type=button onclick="$('replace').close()">Cancel</button><button class=primary>Save</button></footer></form></dialog>
+<div id="toast" role=status hidden></div>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),colors=['#6875f5','#0aaa91','#dc8d32','#c657ac','#738196'];
+const paths={Steam:'M3 12l7 4 6-9m-8 9a3 3 0 1 0 6 0 3 3 0 1 0-6 0M13 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0',Downloads:'M12 3v12m-5-5 5 5 5-5M3 16v4h18v-4',Active:'M2 12h5l3-8 4 16 3-8h5',Queue:'M5 4h14v16H5zM9 9h6M9 14h6',History:'M3 10a9 9 0 1 1 2 8M3 4v6h6m3-3v5l3 2',Settings:'M3 7h5m4 0h9M3 17h9m4 0h5M8 4v6h4V4zM12 14v6h4v-6z',Theme:'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z',Tray:'M3 5h18v14H3zM9 15h6',refresh:'M20 10a8 8 0 1 0-2 8m2-14v6h-6',cpu:'M5 5h14v14H5zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',disk:'M3 14h18v6H3zM3 14l3-10h12l3 10M7 17h1',ram:'M2 6h20v11H2zM6 10v3m4-3v3m4-3v3m4-3v3M6 17v3m6-3v3m6-3v3'};
+function icon(n){return '<svg width=19 height=19 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+paths[n]+'"/></svg>'}
+let state={jobs:[],links:[]},view='Downloads',editing=null,busy=false,timer,requestLink='';
+let dark=false;try{dark=localStorage.theme==='dark'}catch{}
+function theme(toggle){if(toggle)dark=!dark;document.body.classList.toggle('dark',dark);try{localStorage.theme=dark?'dark':'light'}catch{}
+$('tools').innerHTML=navBtn('Theme',dark?'Light mode':'Dark mode','theme(true)')+navBtn('Tray','Hide to tray',"call('hide')")+navBtn('Settings','Settings',"go('Settings')")}
+function navBtn(n,label,cmd,num=''){return '<button title="'+label+'" class="'+(view===n?'on':'')+'" onclick="'+cmd+'">'+icon(n)+'<span>'+label+'</span><i>'+num+'</i></button>'}
+function go(n){view=n;theme(false);render();window.scrollTo(0,0)}
+function fmt(n){if(!n)return '0 B';let k=Math.max(0,Math.min(4,Math.floor(Math.log(n)/Math.log(1024))));return (n/1024**k).toFixed(k?2:0)+' '+['B','KiB','MiB','GiB','TiB'][k]}
+const sum=a=>a.reduce((x,y)=>x+y,0),rate=a=>sum((a||[]).slice(-4))/Math.max(1,Math.min(4,a?.length||0)),time=s=>s<60?Math.ceil(s)+'s':s<3600?Math.floor(s/60)+'m '+Math.round(s%60)+'s':Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m';
+function notify(msg){if($('modal').open){$('issue').textContent=msg;return}$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,4500)}
+async function call(a,p=null){try{let r=await pywebview.api.dispatch(a,p);if(r?.error){notify(r.error);return false}return r}catch(e){notify(String(e));return false}}
+function filtered(n){return state.jobs.filter(j=>n==='Active'?['Running','Paused','Stopping'].includes(j.state):n==='Queue'?['Queued','Saved'].includes(j.state):n==='History'?['Failed','Complete'].includes(j.state):!['Complete','Failed'].includes(j.state))}
+function graph(series){
+ let max=Math.max(1,...series.flat()),svg='<svg class="graph" role="img" aria-label="Payload speed by adapter over 60 samples" viewBox="0 0 600 108" preserveAspectRatio="none">';
+ for(let y of [5,38,71,104])svg+='<path stroke="var(--line)" stroke-dasharray="4 5" d="M0 '+y+'H600"/>';
+ series.forEach((s,k)=>{let pts=Array.from({length:60},(_,i)=>(i*600/59).toFixed(2)+','+(104-97*(s[s.length-60+i]||0)/max)).join(' ');
+ svg+='<polygon fill="'+colors[k%5]+'" opacity=".09" points="0,104 '+pts+' 600,104"/><polyline stroke-width="2.5" stroke="'+colors[k%5]+'" fill="none" points="'+pts+'"/>'});return svg+'</svg>'}
+function shared(n){
+ const gw=state.profiles?.[n]?.group||state.profiles?.[n]?.route||state.links.find(l=>l.name===n)?.gateway;
+ return gw&&state.links.some(l=>l.name!==n&&(state.profiles?.[l.name]?.group||state.profiles?.[l.name]?.route||l.gateway)===gw)?' · Shared gateway':''
+}
+function dashboard(){
+ const live=filtered('Active'),names=[...new Set([...state.links.map(l=>l.name),...live.flatMap(j=>j.names)])],series=names.map(n=>Array.from({length:60},(_,i)=>sum(live.map(j=>j.curves[n]?.at(i-60)||0))));
+ let sys=state.system,combined=sum(series.map(rate));
+ return '<div class="split"><section class="panel activity"><div class="between"><h2>Network speed</h2><small>4-sample average · 60 samples</small></div><div class="big">'+fmt(combined).replace(' ',' <small>')+'/s</small></div>'+graph(series)+'<div class="between"><small>60 samples</small><small>Now</small></div></section><section class="panel"><div class="between"><h2>Connections</h2><button class="iconbtn" title="Refresh adapters" onclick="call(\'refresh\')">'+icon('refresh')+'</button></div>'+
+ (names.map((n,i)=>'<div class="device"><div class="between"><b class="clip"><span class="dot" style="background:'+colors[i%5]+'"></span>'+esc(n)+'</b><b>'+fmt(rate(series[i]))+'/s</b></div><div class="between"><small>'+esc(state.links.find(l=>l.name===n)?.ip||'Offline')+shared(n)+'</small><small>'+fmt(sum(live.map(j=>j.used[n]||0)))+' active</small></div></div>').join('')||'<p>Looking for IPv4 connections…</p>')+'</section></div><div class="strip"><span>'+icon('cpu')+' CPU <b>'+(sys.cpu??'–')+'%</b></span><span>'+icon('ram')+' Memory <b>'+(sys.ram??'–')+'%</b></span><span>'+icon('disk')+' Disk write <b>'+fmt(sys.disk)+'/s</b></span><span>System-wide</span></div>'}
+
+function card(j){
+ const active=['Running','Paused'].includes(j.state),network=sum(Object.values(j.used)),eta=j.total&&j.outputRate&&j.state==='Running'?time(Math.max(0,(j.total-j.done)/j.outputRate))+' left':'';
+ const btn=(label,action,n=-1,cl='')=>'<button class="mini '+cl+'" onclick="job(\''+j.id+'\',\''+action+'\','+n+')">'+label+'</button>';
+ function meter(label,v,max,cls=''){return '<div class="between meta"><b>'+label+'</b><span>'+fmt(v)+(max?' / '+fmt(max)+' · '+Math.min(100,v/max*100).toFixed(1)+'%':'')+'</span></div><div class="track '+cls+'"><div style="width:'+(max?Math.min(100,v/max*100):0)+'%"></div></div>'}
+ let actions=active?btn(j.state==='Paused'?'Resume':'Pause','pause')+btn('Save for later','save'):j.state==='Complete'?btn('Open folder','open'):j.state==='Stopping'?'Saving progress…':btn(j.state==='Queued'?'Hold':'Resume',j.state==='Queued'?'save':'resume')+btn('Edit limits','edit');
+ if(!active&&!['Complete','Stopping'].includes(j.state))actions+=btn('Update link / password','replace');
+ const links=j.names.map((n,i)=>{
+ let s=j.stats[n]||{},u=j.used[n]||0,cap=j.caps[n],warn=cap&&u>=cap*.9,enabled=j.active.includes(n);
+ return '<div class="between"><b>'+esc(n)+'</b><span class="'+(warn?'danger':'muted')+'">'+fmt(u)+(cap?' of '+fmt(cap):'')+(warn?' · Near limit':'')+'</span><span>'+(active?fmt(rate(j.curves[n]||[]))+'/s':'Last 60 samples')+'</span><span class="spark">'+graph([j.curves[n]||[]])+'</span><span class="muted">'+(s.ms==null?'':s.ms+' ms · ')+(s.workers?s.workers+' workers · '+fmt(s.block):'')+'</span>'+(active&&enabled?btn(j.held.includes(n)?'Resume':'Pause','link',i):'')+'</div>'}).join('');
+ return '<section class="panel job"><div class="between"><div class="grow"><h3 class="clip" title="'+esc(j.label)+'">'+esc(j.label)+'</h3><small>'+esc(j.host)+' · '+esc(j.mode.toUpperCase())+' · '+esc(j.created)+'</small></div><span class="chip '+j.state+'">'+j.state+'</span></div>'+
+ (active||j.state==='Complete'?meter('Unique this attempt',j.unique||0,j.size)+meter(j.phase==='file'?'Written':'Extracted',j.done,j.total,'output'):'')+
+ '<div class="between"><p class="wrap '+(j.state==='Failed'?'danger':'')+'">'+esc(j.waiting?'Waiting for slot':j.state==='Paused'?'Paused':active&&j.active.length&&j.active.every(n=>j.held.includes(n))?'All adapters paused':j.message)+(j.state==='Queued'&&j.scheduled>Date.now()/1000?' · '+new Date(j.scheduled*1000).toLocaleString():'')+'</p><b>'+eta+'</b></div>'+
+ (active&&j.entry?'<p class="clip" title="'+esc(j.entry)+'">'+esc(j.entry)+'</p>':'')+
+ '<small>'+time(j.seconds)+' active · '+j.retries+' worker errors'+(j.rate?' · '+fmt(j.rate)+'/s cap':'')+(j.rate||j.retries?'':'')+'</small>'+
+ '<div class="facts"><b>'+esc(j.strategy||'smart')+'</b><span>'+fmt(network)+' payload overall</span><span>'+fmt(j.duplicates||0)+' repeated this attempt</span><span>'+fmt(j.verified||0)+' checked</span><span>'+esc(j.validator)+'</span>'+(j.free!=null?'<span>Space check · '+fmt(j.required)+' needed / '+fmt(j.free)+' free</span>':'')+'</div>'+
+ (j.range_warning?'<p class="warn">'+esc(j.range_warning)+'</p>':'')+
+ (j.integrity?'<p><small>'+esc(j.integrity)+'</small></p>':'')+
+ (j.hash?'<p class="wrap"><small>SHA-256 '+esc(j.hash)+'</small></p>':'')+
+ '<div class="detail">'+links+'</div><div class="actions">'+actions+btn('Report','report')+(!active&&j.state!=='Stopping'?btn('Remove','remove',-1,'danger'):'')+'</div></section>'}
+async function job(id,a,i){
+ let j=state.jobs.find(x=>x.id===id);if(!j)return;
+ if(a==='replace'){$('renew').reset();$('renew').dataset.id=id;$('replace').showModal();return}
+ if(a==='edit'){edit(j);return}
+ if(a==='remove'&&!confirm('Remove this record, logs and any unfinished data? Completed files are kept.'))return;
+ await call('job',[id,a,j.names[i]??null]);poll()
+}
+$('renew').onsubmit=async e=>{
+ e.preventDefault();if(await call('job',[$('renew').dataset.id,'replace',{url:$('replacement').value,password:$('key').value}])){$('renew').reset();$('replace').close();poll()}
+}
+let steamBusy=false,steamKey='',steamLive=false;
+async function steamAction(){
+ if(steamBusy)return;
+ const ids=[...document.querySelectorAll('#steamLinks input:checked')].map(e=>+e.value);
+ steamBusy=true;$('steamStart').disabled=true;
+ try{await call(steamLive?'steamStop':'steamStart',{ids,consent:$('steamConsent').checked});$('steamConsent').checked=false}
+ finally{steamBusy=false;steamUpdate()}
+}
+async function steamUpdate(){
+ if(steamBusy||view!=='Steam')return;
+ steamBusy=true;
+ try{
+ const s=await call('steamStatus');if(!s)return;
+ const links=state.links,hosts=Object.keys(s.connected),active=s.active;
+ steamLive=active;
+ const key=JSON.stringify([links,s.selected,active]);
+ if(key!==steamKey){
+  steamKey=key;$('steamConsent').checked=false;
+  $('steamLinks').innerHTML=links.map((l,i)=>'<label class="between"><span class="row"><input type="checkbox" value="'+Number(l.index)+'" '+(active?'disabled ':'')+(s.selected.includes(l.index)?'checked':'')+'><i style="background:'+colors[i%5]+';width:10px;height:10px;border-radius:50%"></i>'+esc(l.name)+'</span><small id="sa'+i+'"></small></label>').join('')
+ }
+ $('steamInfo').textContent=(!s.running?'Steam is closed.':!s.found?'Waiting for the Steam content log.':'Steam is running · '+hosts.length+' connected cache servers')+' · '+s.hosts.length+' known caches';
+ $('steamRate').textContent=s.rate?'Last Steam sample · '+s.rate:'';
+ $('steamNote').textContent=s.note+(active?' · '+s.routes.length+' routes · Unlimited':'');
+ $('steamGraph').innerHTML=graph(links.map(l=>s.curves[l.name]||[])).replace('Payload speed','All inbound traffic');
+ links.forEach((l,i)=>$('sa'+i).textContent=hosts.filter(h=>s.connected[h]===l.ip).length+' caches · '+s.routes.filter(x=>x===l.index).length+' routes · '+fmt((s.curves[l.name]||[]).at(-1))+'/s'+(s.used[l.name]!==undefined?' · '+fmt(s.used[l.name])+' received':''));
+ const chosen=links.filter((l,i)=>$('steamLinks').querySelectorAll('input')[i].checked);
+ const shared=new Set(chosen.map(l=>l.gateway)).size!==chosen.length;
+ $('steamHelp').textContent=shared?'Selected adapters share a gateway. Choose only one per router.':active?'Steam controls downloads and verification. Stop routing here to remove temporary routes.':'Select 2–4 independent connections. Enable before starting a Steam download. Windows will request administrator permission.';
+ $('steamConsent').disabled=active;
+ $('steamStart').textContent=active?'Stop routing':'Enable routing';
+ $('steamStart').disabled=!active&&(!s.running||!s.found||shared||chosen.length<2||chosen.length>4||!$('steamConsent').checked);
+ $('steamSummary').textContent='Steam cache history · '+s.hosts.length;
+ $('steamHosts').innerHTML=s.hosts.map(h=>'<p>'+esc(h)+' · '+esc(links.find(l=>l.ip===s.connected[h])?.name||'No matched connection')+'</p>').join('')
+ }finally{steamBusy=false}
+}
+$('steam').addEventListener('change',steamUpdate);
+
+function render(){
+ $('watch').textContent=state.watch?'Stop monitoring':'Watch clipboard';
+ $('powerbar').hidden=!state.power;
+ $('powertext').textContent=state.countdown==null?'Shutdown enabled for this queue':'Windows will shut down in '+state.countdown+' seconds';
+ $('nav').innerHTML=['Downloads','Active','Queue','History'].map(n=>navBtn(n,n,"go('"+n+"')",filtered(n).length||'')).join('')+navBtn('Steam','Steam',"go('Steam')");
+ $('title').textContent=view;$('subtitle').textContent=({Downloads:'Monitor your transfers across all connections.',Active:'Live transfers and paused connections.',Queue:'Scheduled downloads and saved progress.',History:'Completed transfers and errors.',Steam:'Share new Steam connections across independent networks.',Settings:'Manage Kestrel on this PC.'})[view];
+ $('warning').textContent=state.warning;$('settings').hidden=view!=='Settings';
+ $('dashboard').innerHTML=view==='Downloads'||view==='Active'?dashboard():'';
+ $('steam').hidden=view!=='Steam';if(view==='Steam')steamUpdate();if(view==='Settings'||view==='Steam'){$('jobs').innerHTML='';return}
+ let rows=filtered(view).reverse();
+ $('jobs').innerHTML=(view==='Downloads'?'<div class="between heading"><h2>Transfers</h2><small>'+rows.length+' in progress or queued</small></div>':'')+(rows.map(card).join('')||'<div class="panel empty"><svg viewBox="0 0 120 76" width=120 height=76 fill="none"><ellipse cx="60" cy="65" rx="47" ry="6" fill="var(--soft)"/><path d="M20 49l11-22h58l11 22v12H20z" fill="var(--soft)" stroke="var(--blue)" stroke-width="2"/><path d="M20 49h25l5 6h20l5-6h25M53 9v26l-7-7m21-19v26l7-7" stroke="var(--blue)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 14h10m-5-5v10m77 0h10m-5-5v10" stroke="#0aab91" stroke-width="2"/></svg><h2>'+({Downloads:'Ready for your first transfer',Queue:'Your queue is clear',Active:'No active transfers',History:'No past transfers'})[view]+'</h2><p>Paste a direct link to save a file or extract an archive as it downloads.</p><button onclick="edit()">Add a download</button></div>')
+}
+async function poll(){
+ if(busy)return;busy=true;
+ try{
+ let v=await call('snapshot');if(!v)return;state=JSON.parse(v);
+ if(state.pending)requestLink=state.pending;
+ if(!$('replace').open&&!$('modal').open&&requestLink){edit();$('url').value=requestLink;requestLink='';$('issue').textContent='Review this link. Check the address before starting.'}
+ if(!document.activeElement.closest('#jobs,nav')&&!$('modal').open)render();
+ else if(!$('modal').open){let el=document.activeElement,index=[...document.querySelectorAll('#jobs button,nav button')].indexOf(el);render();if(index>=0)document.querySelectorAll('#jobs button,nav button')[index]?.focus({preventScroll:true})}
+ document.body.dataset.ready='yes'
+ }finally{busy=false}
+}
+function strategyChanged(){document.querySelectorAll('#choices select').forEach(s=>s.hidden=$('strategy').value!=='custom')}
+let previewData=null;
+function clearPreview(){previewData=null;$('zipRows').replaceChildren();$('estimate').textContent=''}
+async function pickTorrent(){let path=await call('torrent');if(path)$('url').value=path}
+function selection(){return [...$('zipRows').querySelectorAll('input:checked')].map(el=>previewData.entries[Number(el.value)])}
+function estimate(){
+ let rows=selection(),output=rows.reduce((t,e)=>t+e[1],0),full=previewData.entries.reduce((t,e)=>t+e[1],0)
+ $('estimate').textContent=rows.length+' files · '+fmt(output)+' output · approx. '+fmt(full+previewData.size-output)+' less disk than saving and unpacking everything · preview read '+fmt(previewData.read)
+}
+async function inspectZip(){
+ clearPreview();let url=$('url').value.trim(),adapter=$('choices').querySelector('input:checked')?.value
+ if(!adapter||!url||url.includes('\n'))return notify('Select one source and an adapter.')
+ $('estimate').textContent='Reading ZIP directory…'
+ let v=await call('preview',[url,adapter]);if(!v||url!==$('url').value.trim()){clearPreview();return}
+ previewData=v;$('zipRows').innerHTML='<button type=button onclick="toggleEntries()">Select all / clear</button>'+v.entries.map(([n,b],i)=>'<label><input type=checkbox checked value="'+i+'"> '+esc(n)+' · '+fmt(b)+'</label>').join('')
+ $('zipRows').onchange=estimate;estimate()
+}
+function toggleEntries(){let on=!selection().length;for(let box of $('zipRows').querySelectorAll('input'))box.checked=on;estimate()}
+function profiles(){
+ $('profileRows').innerHTML=state.links.map(({name},i)=>{
+ let p=state.profiles[name]||{}
+ return '<section><h3>'+esc(name)+shared(name)+'</h3><small>Today '+fmt(p.daily)+' · Month '+fmt(p.monthly)+' · '+(p.bps?fmt(p.bps)+'/s per stream · '+Math.round(p.latency*1000)+' ms':'Awaiting samples')+'</small><form onsubmit="saveProfile(event,'+i+')" data-key="'+esc(name)+'">'+['speed','dayLimit','monthLimit','group'].map((k,j)=>'<label>'+['MiB/s','MiB per day','MiB per month','Shared uplink group'][j]+'<input name="'+k+'" '+(j===3?'':'type=number min=0 step=any')+' value="'+esc(p[k]||'')+'"></label>').join('')+'<button>Save profile</button> <small></small></form></section>'
+ }).join('')||'No connected adapters';$('profiles').showModal()
+}
+async function saveProfile(e,i){e.preventDefault();let f=e.target;f.lastElementChild.textContent=await call('profile',[f.dataset.key,Object.fromEntries(new FormData(f))])?'Saved':'Check limits'}
+function modeChanged(){
+ $('zipOptions').hidden=$('mode').value!=='zip';$('torrentOptions').hidden=$('mode').value!=='torrent';$('protoRow').hidden=!$('torrentOptions').hidden;$('passrow').hidden=!['auto','advanced'].includes($('mode').value);$('volumes').hidden=$('mode').value!=='advanced';$('sha').disabled=!['file','advanced','auto'].includes($('mode').value)}
+function edit(j=null){
+ editing=j;clearPreview();$('form').reset();$('issue').textContent='';$('basic').hidden=$('optional').hidden=!!j;$('advanced').open=!!j;
+ $('formtitle').textContent=j?'Connections and limits':'New download';$('submit').textContent=j?'Save changes':'Start download';
+ $('folder').value=state.folder;$('rate').value=j?.rate?j.rate/1048576:'';
+ const names=[...new Set([...state.links.map(l=>l.name),...(j?.names||[])])];
+ $('choices').innerHTML=names.map((n,i)=>'<div class="between device"><label class="row grow"><input type=checkbox value="'+esc(n)+'" '+((j?j.names.includes(n):!i)?'checked':'')+'>'+esc(n)+shared(n)+'</label><input aria-label="Budget MiB for '+esc(n)+'" type=number min=0 step=1 placeholder="Unlimited" value="'+(j?.caps[n]?j.caps[n]/1048576:'')+'"><select aria-label="Workers">'+[1,2,3,4].map(k=>'<option '+(k===(j?.priority?.[n]||2)?'selected':'')+' value="'+k+'">'+k+' lanes</option>').join('')+'</select></div>').join('')||'<p>No adapters detected. Connect and try again.</p>';
+ $('strategy').value=j?.strategy||'smart';strategyChanged();modeChanged();$('modal').showModal()
+}
+$('modal').onclose=()=>$('password').value='';
+$('replace').onclose=()=>$('key').value='';
+function closeDialog(){$('modal').close()}
+async function browse(){let p=await call('folder');if(p)$('folder').value=p}
+$('when').onchange=()=>$('submit').textContent=$('when').value?'Schedule download':'Start download';
+$('form').onsubmit=async e=>{
+ e.preventDefault();let d={names:[],priority:{},strategy:$('strategy').value,caps:{},rate:Math.round(Number($('rate').value)*1048576)};
+ for(let row of $('choices').children){let [box,budget]=row.querySelectorAll('input');if(box?.checked){d.names.push(box.value);d.priority[box.value]=Number(row.querySelector('select').value);d.caps[box.value]=Number(budget.value)*1048576}}
+ if(!d.names.length){notify('Choose at least one connection.');return}
+ if(!editing){
+ d.protocol=$('proto').value;
+ if($('mode').value==='zip'&&previewData){
+ let names=selection().map(e=>e[0]);if(!names.length)return notify('Select at least one file.')
+ d.selection={names,tag:previewData.tag,size:previewData.size}}
+ if($('url').value.trim().includes('\n')&&($('name').value||$('sha').value||$('parts').value||d.selection||$('mode').value==='torrent'))return notify('Use automatic names and no hashes or preview for batches.')
+ }
+ $('submit').disabled=true;
+ let ok=editing?await call('job',[editing.id,'limits',d]):await call('queue',{...d,strict:$('strict').checked,password:$('passrow').hidden?'':$('password').value,parts:$('parts').value,url:$('url').value.trim(),name:$('name').value.trim(),sha:$('sha').disabled?'':$('sha').value.trim(),mode:$('mode').value,scheduled:$('when').value?new Date($('when').value).getTime()/1000:0,folder:$('folder').value});
+ $('submit').disabled=false;
+ if(ok){closeDialog();if(!editing)go('Downloads');poll()}
+};
+for(const e of ['dragover','drop'])document.addEventListener(e,ev=>ev.preventDefault());
+document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='n'&&!$('modal').open){e.preventDefault();edit()}});
+window.addEventListener('pywebviewready',async()=>{theme(false);await poll();$('concurrent').innerHTML=[1,2,3,4,5,6].map(n=>'<option '+(n===state.limit?'selected':'')+'>'+n+'</option>').join('');setInterval(poll,1000)});
+</script></body></html>
