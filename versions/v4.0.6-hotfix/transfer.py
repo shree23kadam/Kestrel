@@ -1,0 +1,1216 @@
+"""Windows IPv4 download engine. All output stays private until validation."""
+import hashlib
+import http.client as http
+import io
+import json
+import os
+from pathlib import Path
+import queue
+import re
+import shutil
+import socket
+import stat
+import struct
+import subprocess
+import tempfile
+import threading
+import zipfile
+from concurrent.futures import Future
+from dataclasses import dataclass
+from urllib.parse import unquote, urljoin, urlsplit
+
+BLOCK = 2 * 1024**2
+BUFFER = 256 * 1024
+
+
+@dataclass(frozen=True)
+class Link:
+    name: str
+    ip: str
+    index: int
+    gateway: str = ""
+
+
+def adapters():
+    script = """
+    [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+    $rows = foreach ($nic in [Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces()) {
+      if ($nic.OperationalStatus -ne 'Up') {continue}
+      $p = $nic.GetIPProperties()
+      if (!($p.GatewayAddresses | Where-Object {$_.Address.AddressFamily -eq 'InterNetwork'})) {continue}
+      $a = $p.UnicastAddresses | Where-Object {$_.Address.AddressFamily -eq 'InterNetwork'} | Select-Object -First 1
+      $gw=$p.GatewayAddresses | Where-Object {$_.Address.AddressFamily -eq 'InterNetwork'} | Select-Object -First 1
+      if ($a) { @{name=$nic.Name; ip=$a.Address.IPAddressToString; index=$p.GetIPv4Properties().Index; gateway=$gw.Address.IPAddressToString} }
+    }
+    ConvertTo-Json -InputObject @($rows) -Compress
+    """
+    raw = subprocess.check_output(["powershell.exe", "-NoProfile", "-NonInteractive",
+                                   "-Command", script], creationflags=subprocess.CREATE_NO_WINDOW,
+                                  timeout=15)
+    return [Link(**row) for row in json.loads(raw.decode("utf-8-sig"))]
+
+
+class Cancelled(Exception):
+    pass
+
+
+def check(stop):
+    if stop.is_set():
+        raise Cancelled("Cancelled")
+
+
+class PauseControl:
+    """Independent job and adapter gates. Pausing the job preserves adapter choices."""
+    def __init__(self, links):
+        self._lock = threading.Lock()
+        self._active = frozenset(links)
+        self._held = set()
+        self._global = False
+
+    def set_active(self, links):
+        with self._lock:
+            self._active = frozenset(links)
+
+    def toggle(self, link=None):
+        with self._lock:
+            if link is None:
+                self._global = not self._global
+                return self._global
+            self._held.symmetric_difference_update((link,))
+            return link in self._held
+
+    def paused(self, link=None):
+        with self._lock:
+            if self._global:
+                return True
+            return self._active <= self._held if link is None else link in self._held
+
+    def checkpoint(self, stop):
+        while self.paused():
+            if stop.wait(0.1):
+                break
+        check(stop)
+
+
+def dial(link, address, timeout, source_address=None):
+    last = OSError("No IPv4 address found")
+    for family, kind, proto, _, dest in socket.getaddrinfo(*address, socket.AF_INET, socket.SOCK_STREAM):
+        sock = BulkSocket(family, kind, proto)
+        try:
+            sock.settimeout(timeout)
+            if link.index:
+                # Winsock IP_UNICAST_IF takes a network-order DWORD.
+                sock.setsockopt(socket.IPPROTO_IP, 31, struct.pack("!I", link.index))
+            sock.bind((link.ip, 0))
+            sock.connect(dest)
+            return sock
+        except OSError as exc:
+            last = exc
+            sock.close()
+    raise last
+
+
+def connect(url, link):
+    u = urlsplit(url)
+    if u.scheme not in ("http", "https") or not u.hostname or u.username is not None:
+        raise ValueError("Enter a direct HTTP or HTTPS download URL.")
+    cls = http.HTTPSConnection if u.scheme == "https" else http.HTTPConnection
+    conn = cls(u.hostname, u.port, timeout=18)
+    conn._create_connection = lambda *args: dial(link, *args)
+    return conn
+
+
+def request(conn, url, headers):
+    u = urlsplit(url)
+    path = (u.path or "/") + ("?" + u.query if u.query else "")
+    conn.request("GET", path, headers={"Accept-Encoding": "identity", **headers})
+    return conn.getresponse()
+
+
+def identity(response):
+    if response.getheader("Content-Encoding", "identity").lower() != "identity":
+        raise ValueError("Server returned an unexpected encoding.")
+
+
+def probe(url, link, stop, policy=None, control=None):
+    for _ in range(9):
+        check(stop)
+        if control and control.paused(link): raise Reassign()
+        conn = connect(url, link)
+        try:
+            with request(conn, url, {"Range": "bytes=0-0"}) as r:
+                if r.status in (301, 302, 303, 307, 308):
+                    target = urljoin(url, r.getheader("Location"))
+                    if urlsplit(url).scheme == "https" and urlsplit(target).scheme != "https":
+                        raise ValueError("Refusing insecure redirect.")
+                    url = target
+                    continue
+                if r.status==403: raise AccessDenied()
+                identity(r)
+                if r.status == 200:
+                    tag=r.getheader("ETag","")
+                    return url,r.length,tag if re.fullmatch(r'"[^"]*"',tag) else None,False
+                if r.status == 416 and r.getheader("Content-Range") == "bytes */0":
+                    return url, 0, None, False
+                match = re.fullmatch(r"bytes 0-0/([1-9]\d*)", r.getheader("Content-Range", ""))
+                if r.status != 206 or not match:
+                    raise ValueError(f"Cannot read this link (HTTP {r.status}). Check the direct URL.")
+                if control and control.paused(link): raise Reassign()
+                if r.length not in (None,1): raise ValueError("Invalid probe length.")
+                first=r.read(1)
+                if not first: raise OSError("Empty range response")
+                if policy:
+                    policy.seed=first
+                    policy.account(link,1,1,0)
+                    policy.probes+=1
+                tag = r.getheader("ETag", "")
+                return url, int(match[1]), tag if re.fullmatch(r'"[^"]*"', tag) else None, True
+        finally:
+            conn.close()
+    raise ValueError("Too many redirects.")
+
+
+def safe_name(name):
+    if (not name or name.endswith((" ", ".")) or re.search(r'[<>:"/\\|?*\x00-\x1f]', name)
+            or re.fullmatch(r"CON|AUX|NUL|PRN|CONIN\$|CONOUT\$|(?:COM|LPT)[0-9¹²³]",
+                            name.split(".")[0].rstrip(), re.I)):
+        raise ValueError(f"Unsafe file name {name!r}")
+    return name
+
+
+def space(folder, needed):
+    if needed > shutil.disk_usage(folder).free:
+        raise ValueError(f"Insufficient space. Output needs {needed / 1024**3:.2f} GiB.")
+
+
+
+import time
+import tarfile
+import zlib
+from collections import deque
+
+UNIT = 512 * 1024
+
+
+class BudgetError(Exception):
+    pass
+
+
+class Reassign(Exception): pass
+
+class AccessDenied(ValueError):
+    def __init__(self):
+        super().__init__("HTTP 403 · Server refused this link. Check access or update the download link.")
+class NeedStage(Exception): pass
+
+class Policy:
+    """One job's accounting. Reserve payload before sending a request."""
+    def __init__(self, caps=None, used=None, rate=0, local=None):
+        self.caps = caps or {}
+        self.used = used if used is not None else {}
+        self.reserved = {}
+        self.rate = rate
+        self.mode="smart"
+        self.priority={}
+        self.strict=False
+        self.password=""
+        self.seed=b""
+        self.probes=self.unique=self.duplicates=0
+        self.spans=[]
+        self.next_time = 0
+        self.local = local
+        self.lock = threading.Lock()
+
+    ledger=None
+    selection=None
+    def attach(self,ledger):
+        self.ledger=ledger
+        self.lock=ledger.lock
+
+    def remaining(self, link):
+        name = link.name
+        return min(self.ledger.remaining(name) if self.ledger else 2**63, (self.caps.get(name) or 2**63) - self.used.get(name, 0)
+                - self.reserved.get(name, 0))
+
+    def book(self, link, n):
+        if self.remaining(link) < n:
+            raise BudgetError("Adapter payload limit reached. Increase the budget or select another adapter.")
+        if self.ledger:self.ledger.res[link.name]=self.ledger.res.get(link.name,0)+n
+        self.reserved[link.name] = self.reserved.get(link.name, 0) + n
+
+    def account(self, link, n, received=0, offset=None):
+        with self.lock:
+            self.reserved[link.name] -= n
+            if self.ledger:self.ledger.release(link.name,n,received)
+            self.used[link.name] = self.used.get(link.name, 0) + received
+
+            if offset is not None and received:
+                import bisect
+                a,b=offset,offset+received
+                i=bisect.bisect_left(self.spans,(a,))
+                if i and self.spans[i-1][1]>=a: i-=1
+                j=i
+                overlap=0
+                while j<len(self.spans) and self.spans[j][0]<=b:
+                    x,y=self.spans[j]
+                    overlap+=min(y,b)-max(x,a)
+                    a,b=min(x,a),max(y,b)
+                    j+=1
+                self.spans[i:j]=[(a,b)]
+                self.unique+=received-overlap
+                self.duplicates+=overlap
+                return overlap
+            return 0
+
+    def pace(self, n, stop, link=None):
+        wait=0
+        if self.ledger and link:
+            with self.lock:
+                if self.ledger.cap:
+                    now=time.monotonic()
+                    self.ledger.next[None]=max(now,self.ledger.next.get(None,0))+n/(self.ledger.cap*1048576)
+                    wait=self.ledger.next[None]-now
+                rate=self.ledger.row(link.name).get("speed",0)*1048576
+                if rate:
+                    now=time.monotonic()
+                    self.ledger.next[link.name]=max(now,self.ledger.next.get(link.name,0))+n/rate
+                    wait=max(wait,self.ledger.next[link.name]-now)
+        if self.rate:
+            with self.lock:
+                now = time.monotonic()
+                self.next_time = max(self.next_time, now) + n/self.rate
+                wait = max(wait,self.next_time-now)
+        if wait and stop.wait(wait):
+                check(stop)
+
+
+import ctypes
+NATIVE=None
+planner=Path(__file__).resolve().parent/'Core'/'planner.dll'
+if os.name=='nt' and planner.is_file():
+    NATIVE=ctypes.CDLL(str(planner))
+    I,D=ctypes.c_int,ctypes.c_double
+    NATIVE.width.argtypes=[I,D,D,I]
+    NATIVE.allocate.argtypes=[I,ctypes.POINTER(D),ctypes.POINTER(I),ctypes.POINTER(I)]
+    NATIVE.allocate.restype=None
+    NATIVE.batch.argtypes=[I,I,I]
+
+    V=ctypes.c_void_p
+    U=ctypes.c_ulong
+    Q=ctypes.c_ulonglong
+    NATIVE.submit.argtypes=[V,V,V,U,Q]
+    NATIVE.finish.argtypes=[V,V,U]
+    NATIVE.drain.argtypes=[Q,V,I]
+
+class BulkSocket(socket.socket):
+    def recv_into(self,buffer,nbytes=0,flags=0):
+        size=nbytes or len(buffer)
+        if NATIVE and not flags and 65536<=size<=len(buffer) and self.gettimeout():
+            target=ctypes.c_char.from_buffer(buffer)
+            got=NATIVE.drain(self.fileno(),ctypes.byref(target),size)
+            if got>=0:return got
+            if got!=-10035:raise ctypes.WinError(-got)
+        return super().recv_into(buffer,nbytes,flags)
+
+class AsyncOutput:
+    """Eight independent OVERLAPPED slots. Keep buffers alive until completion."""
+    def __init__(self,path,offset):
+        import _winapi,msvcrt
+        self.pending=deque()
+        self.failed=None
+        self.pos=offset
+        self.handle=_winapi.CreateFile(str(path),0x40000000,0,0,3 if offset else 2,0x40000080,0)
+        try:self.fd=msvcrt.open_osfhandle(self.handle,os.O_WRONLY|os.O_BINARY)
+        except BaseException:
+            _winapi.CloseHandle(self.handle)
+            raise
+    def __enter__(self):return self
+    def __exit__(self,*exc):
+        try:self.flush()
+        finally:os.close(self.fd)
+    def tell(self):return self.pos
+    def fileno(self):return self.fd
+    def complete(self):
+        request,data,ptr=self.pending[0]
+        err=NATIVE.finish(self.handle,request,len(data))
+        self.pending.popleft()
+        if err and not self.failed:self.failed=ctypes.WinError(err)
+    def flush(self):
+        while self.pending:self.complete()
+        if self.failed:raise self.failed
+    def write(self,data):
+        if len(self.pending)>=8:self.complete()
+        if self.failed:raise self.failed
+        request=(Q*4)()
+        ptr=ctypes.c_char_p(data) if isinstance(data,bytes) else ctypes.byref(ctypes.c_char.from_buffer(data))
+        self.pending.append((request,data,ptr))
+        err=NATIVE.submit(self.handle,request,ptr,len(data),self.pos)
+        if err:
+            self.pending.pop()
+            self.failed=ctypes.WinError(err)
+            raise self.failed
+        self.pos+=len(data)
+
+def output(path,offset,parallel,size):
+    if NATIVE and parallel and size>=8*1024**2:
+        if offset:
+            with path.open('r+b') as old:old.truncate(offset)
+        return AsyncOutput(path,offset)
+    f=path.open("r+b" if offset else "wb",buffering=2*1024**2 if parallel else -1)
+    if offset:
+        f.seek(offset)
+        f.truncate()
+    return f
+
+def batch_size(requested,available,lanes):
+    if NATIVE:return NATIVE.batch(requested,available,lanes)
+    return min(requested,(available+lanes-1)//lanes)
+
+class Scheduler:
+    """Track per-stream capacity and allocate a shared gateway's request slots."""
+    def __init__(self,links):
+        self.links=links
+        self.groups={l:l.gateway or l for l in links}
+        self.speed={}
+        self.delay={}
+        self.jitter={}
+        self.samples=dict.fromkeys(links,0)
+        self.width=dict.fromkeys(links,1)
+        self.count=dict.fromkeys(links,2)
+
+    def observe(self,link,n,elapsed,latency):
+        speed=n/max(.001,elapsed)
+        self.jitter[link]=.8*self.jitter.get(link,0)+.2*abs(speed-self.speed.get(link,speed))/max(1,speed,self.speed.get(link,speed))
+        self.speed[link]=.75*self.speed.get(link,speed)+.25*speed
+        self.delay[link]=.8*self.delay.get(link,latency)+.2*latency
+        self.samples[link]+=1
+        if NATIVE:
+            self.width[link]=NATIVE.width(self.width[link],self.speed[link],self.delay[link],self.samples[link])
+        elif self.samples[link]%3==0:
+            # Aim for short requests, with hysteresis around each boundary.
+            goal=self.speed[link]*min(.9,.55+self.delay[link])/UNIT
+            w=self.width[link]
+            if goal>1.5*w: self.width[link]=min(16,w*2)
+            elif goal<.65*w: self.width[link]=max(1,w//2)
+
+    def balance(self,enabled):
+        groups={}
+        for l in self.links:
+            if enabled(l): groups.setdefault(self.groups[l],[]).append(l)
+        for group in groups.values():
+            if NATIVE:
+                n=len(group)
+                assigned=(I*n)()
+                NATIVE.allocate(n,(D*n)(*(self.speed.get(l,0) for l in group)),
+                                (I*n)(*(self.samples[l] for l in group)),assigned)
+                self.count.update(zip(group,assigned))
+                continue
+            if len(group)==1:
+                l=group[0]
+                self.count[l]=2 if self.samples[l]<3 else 3 if self.samples[l]<8 else 4
+                continue
+            slots={l:1 for l in group}
+            ready=all(self.samples[l]>=3 for l in group)
+            for _ in range(4-len(group)):
+                def priority(l):
+                    return (self.speed[l] if ready else 1)/slots[l]
+                slots[max(group,key=priority)]+=1
+            self.count.update(slots)
+
+    def timeout(self,link):
+        predicted=self.width[link]*UNIT/self.speed.get(link,UNIT)
+        return min(5,max(1.25,1.7*predicted+2*self.delay.get(link,.15)))
+
+
+class Remote(io.RawIOBase):
+    """Ordered reader over a pool of adaptive, independently routed workers."""
+    def __init__(self, url, size, tag, links, stop, report, control, policy):
+        super().__init__()
+        self.url, self.size, self.tag, self.links = url, size, tag, links
+        self.stop, self.report, self.control, self.policy = stop, report, control, policy
+        self.pos, self.window = 0, 1
+        self.prefetch_end=size
+        self.cache, self.pending = {}, deque()
+        self.cv = threading.Condition()
+        self.ending = False
+        self.workers = []
+        self.next_tune=0
+        self.scheduler=Scheduler(links)
+        self.pool={l:deque() for l in links}
+        if policy.ledger:
+            for l in links:policy.ledger.seed(l,self.scheduler)
+        self.width,self.count=self.scheduler.width,self.scheduler.count
+        self.denied=set()
+        self.fatal=None
+        self.cooldown=dict.fromkeys(links,0)
+        self.direct=False
+        self.busy=0
+        self.inflight = {}
+        self.rescued = set()
+        self.prefix={}
+        self.progress={}
+        self.seed=policy.seed if tag else b""
+        policy.seed=b""
+        self.large=size>=128*1024**2 and policy.mode in ("smart","max") and len(links)<=2
+        for slot in range(1 if size<=UNIT else 2 if size<=4*UNIT else 6 if self.large else 4):
+            for link in links:
+                t = threading.Thread(target=self.worker, args=(link,slot), daemon=True)
+                t.start()
+                self.workers.append(t)
+
+    def tune(self):
+        p,s=self.policy,self.scheduler
+        ready=[l for l in self.links if l not in self.denied and not self.control.paused(l) and
+               time.monotonic()>=self.cooldown[l] and p.remaining(l)+p.reserved.get(l.name,0)>0]
+        if p.mode=="failover": ready=ready[:1]
+        if p.mode=="saver": ready=[l for l in ready if not p.caps.get(l.name)] or ready[:1]
+        def score(l):
+            return s.speed.get(l,0)/(1+s.delay.get(l,0)+s.jitter.get(l,0))
+        if p.mode in ("smart","stable"):
+            ready=[l for l in ready if s.samples[l]<1 or not any(
+                s.groups[m]==s.groups[l] and s.samples[m]>=3 and score(l)<.32*score(m) for m in ready)]
+        s.balance(ready.__contains__)
+        # Reserve slow paths for work with enough lead time.
+        self.background={l for l in ready if p.mode=="smart" and s.samples[l] and
+                         any(s.samples[m]>=2 and score(l)<.6*score(m) for m in ready)}
+        for l in self.links:
+            if l not in ready: self.count[l]=0
+            elif p.mode=="max": self.count[l]=4
+            elif p.mode=="custom": self.count[l]=max(1,min(4,int(p.priority.get(l.name,2))))
+            elif p.mode=="stable": self.count[l]=1 if s.jitter.get(l,0)>.4 else 2
+            elif p.mode=="smart" and s.jitter.get(l,0)>.7: self.count[l]=2 if len(ready)==1 else 1
+
+        # Amortize latency without increasing saver mode's connection count.
+        if p.mode=="saver" and p.selection and self.window>=32 and not p.rate:
+            for l in ready:
+                if not p.caps.get(l.name) and s.samples[l]>=4 and s.delay.get(l,0)>.18:
+                    self.width[l]=max(self.width[l],4)
+        # Keep more data in flight on high latency, single-path transfers.
+        if self.large and len(ready)==1 and not p.rate:
+            l=ready[0]
+            if (s.samples[l]>=8 and s.delay.get(l,0)>=.18 and s.jitter.get(l,0)<.55
+                and not p.caps.get(l.name) and self.window>=32):
+                self.count[l]=6
+                self.width[l]=max(4 if s.delay[l]<.45 else 8,self.width[l])
+
+    def gate(self,link):
+        while self.control.paused(link):
+            if self.ending or self.stop.wait(.025): raise Cancelled()
+            if self.control.paused(link) and any(not self.control.paused(l) and
+                    self.policy.remaining(l)>0 for l in self.links if l!=link and l not in self.denied):
+                raise Reassign()
+        check(self.stop)
+
+    def claim(self, link, slot):
+        with self.cv:
+            while not self.ending:
+                if self.stop.is_set():
+                    return
+                while self.pending and self.pending[0][1].done():
+                    self.pending.popleft()
+                if self.pending and time.monotonic()>=self.next_tune:
+                    with self.policy.lock:
+                        self.tune()
+                        self.next_tune=time.monotonic()+.05
+                        if not any(self.count.values()) and not self.control.paused() and not any(
+                            self.policy.remaining(l)>0 or self.policy.reserved.get(l.name,0)
+                            for l in self.links if l not in self.denied and not self.control.paused(l)):
+                            self.pending.popleft()[1].set_exception(BudgetError("Insufficient active data budget. Adjust limits and resume."))
+                            self.cv.notify_all()
+                            continue
+                if link in self.denied: return
+                if not self.pending or slot >= self.count[link] or self.control.paused(link) or time.monotonic()<self.cooldown[link]:
+                    self.cv.wait(.15)
+                    continue
+                if link in self.background and len(self.pending)>12 and not self.rescued:
+                    item=self.pending[8]
+                    if not item[1].done() and item[1] not in self.inflight:
+                        del self.pending[8]
+                        self.pending.appendleft(item)
+                start, future, attempt = self.pending[0]
+                if future in self.rescued and future in self.inflight:
+                    owner=self.inflight[future][0]
+                    if link==owner or self.policy.caps.get(link.name):
+                        self.cv.wait(.1)
+                        continue
+                if start==0 and self.seed:
+                    self.prefix[future]=self.seed
+                    self.seed=b""
+                length = min(UNIT, self.size-start*UNIT)-len(self.prefix.get(future,b""))
+                with self.policy.lock:
+                    room = self.policy.remaining(link)
+                    if room > 0:
+                        length=min(room,length)
+                        batch = [self.pending.popleft()]
+                        free=max(1,sum(self.count.values())-self.busy)
+                        width=1 if attempt else batch_size(self.width[link],len(self.pending)+1,free)
+                        if self.direct and self.size>=64*1024**2 and not self.scheduler.samples[link] and not attempt and not self.policy.rate and not self.policy.caps.get(link.name):
+                            width=max(width,min(4,(len(self.pending)+1)//free))
+                        if link in self.background or future in self.prefix or length<UNIT or future in self.rescued:
+                            width=1
+                        while self.pending and len(batch)<width:
+                            i,f,k = self.pending[0]
+                            if i!=start+len(batch) or k!=attempt or f.done() or f in self.prefix or f in self.rescued:
+                                break
+                            extra = min(UNIT,self.size-i*UNIT)
+                            if length+extra>room:
+                                break
+                            length += extra
+                            batch.append(self.pending.popleft())
+                        self.policy.book(link,length)
+                        for i,f,k in batch:
+                            self.inflight.setdefault(f,(link,time.monotonic()))
+                        self.busy+=1
+                        return batch,length,self.prefix.get(future,b"")
+                    if not any(self.policy.remaining(l)>0 or self.policy.reserved.get(l.name,0)
+                               for l in self.links if l not in self.denied and not self.control.paused(l)):
+                        self.pending.popleft()
+                        future.set_exception(BudgetError("Insufficient active data budget. Adjust limits or adapters and resume."))
+                self.cv.wait(.15)
+
+    def worker(self, link, slot):
+        conn = None
+        try:
+            while (claim := self.claim(link,slot)):
+                batch,n,prefix = claim
+                start = batch[0][0]*UNIT+len(prefix)
+                duplicate=0
+                then=time.monotonic()
+                winner=False
+                end = start+n-1
+                data = bytearray()
+                error = None
+                try:
+                    self.gate(link)
+                    if all(f.done() for _,f,_ in batch): raise Reassign()
+                    if getattr(self.policy,"protocol","") in ("h2","h3") and self.url.startswith("https://"):
+                        from native240 import RangeClient
+                        if not conn:conn=RangeClient()
+                        def sink(piece):
+                            nonlocal duplicate
+                            self.gate(link)
+                            if self.ending:raise Cancelled()
+                            if len(data)+len(piece)>n:raise ValueError("Oversized response")
+                            data.extend(piece)
+                            duplicate+=self.policy.account(link,len(piece),len(piece),start+len(data)-len(piece))
+                            for _,f,_ in batch:self.progress[f]=(time.monotonic(),n-len(data))
+                            self.policy.pace(len(piece),self.stop,link)
+                            return len(piece)
+                        latency,version=conn.fetch(self.url,link,self.policy.protocol,start,end,self.size,self.tag,sink)
+                        self.report("http",link,206,latency)
+                        self.report("transport",link,version)
+                        if len(data)!=n:raise OSError("Short range")
+                    else:
+                        if not conn:
+                            try: conn=self.pool[link].pop()
+                            except IndexError: conn=connect(self.url,link)
+                        headers = {"Range":f"bytes={start}-{end}"}
+                        if self.tag:
+                            headers["If-Match"]=self.tag
+                        then=time.monotonic()
+                        with request(conn,self.url,headers) as r:
+                            latency=time.monotonic()-then
+                            self.report("http",link,r.status,latency)
+                            if r.status==403: raise AccessDenied()
+                            identity(r)
+                            if r.status in (408,429,500,502,503,504):
+                                raise OSError(f"HTTP {r.status}")
+                            if r.status!=206 or r.getheader("Content-Range")!=f"bytes {start}-{end}/{self.size}":
+                                raise ValueError(f"Range rejected or source changed (HTTP {r.status}).")
+                            if self.tag and r.getheader("ETag")!=self.tag:
+                                raise ValueError("File changed during transfer.")
+                            while len(data)<n:
+                                check(self.stop)
+                                if self.ending:
+                                    raise Cancelled()
+                                self.gate(link)
+                                if self.rescued and all(f.done() for _,f,_ in batch): raise Reassign()
+                                piece=r.read1(min(65536 if (self.policy.ledger and self.policy.ledger.cap) or self.policy.rate or self.policy.caps.get(link.name) else UNIT,n-len(data)))
+                                if not piece:
+                                    raise OSError("Short block")
+                                data.extend(piece)
+                                # Update the live meter as bytes arrive, independent of
+                                # batch size. Only the unconsumed reservation remains.
+                                duplicate+=self.policy.account(link,len(piece),len(piece),start+len(data)-len(piece))
+                                sample=(time.monotonic(),n-len(data))
+                                for _,f,_ in batch:
+                                    if self.inflight.get(f,(None,))[0]==link:
+                                        self.progress[f]=sample
+                                self.policy.pace(len(piece),self.stop,link)
+                            if r.read(1):
+                                raise ValueError("Oversized block")
+                        if conn.sock:
+                            self.pool[link].append(conn)
+                            conn=None
+                except Exception as exc:
+                    error=exc
+                    if conn:
+                        conn.close()
+                        conn=None
+                finally:
+                    self.policy.account(link,n-len(data))
+                    if data:
+                        self.report("bytes",link,len(data))
+                with self.cv:
+                    self.busy-=1
+                    self.next_tune=0
+                    if isinstance(error,AccessDenied):
+                        if link not in self.denied:
+                            self.denied.add(link)
+                            self.count[link]=0
+                            self.report("denied",link,403)
+                        if len(self.denied)==len(self.links):
+                            self.fatal=error
+                            for _,future,_ in list(self.pending)+batch:
+                                if not future.done(): future.set_exception(error)
+                            self.pending.clear()
+                            self.cv.notify_all()
+                            return
+                        # Only retry the failed ranges on other selected adapters.
+                        error=Reassign()
+                    if isinstance(error,Reassign):
+                        for item in reversed(batch):
+                            self.inflight.pop(item[1],None)
+                            if not item[1].done(): self.pending.appendleft(item)
+                    elif error:
+                        self.width[link]=1
+                        self.scheduler.samples[link]=0
+                        self.cooldown[link]=time.monotonic()+.4*2**min(batch[0][2],3)
+                        for i,f,k in reversed(batch):
+                            if f.done():
+                                continue
+                            if isinstance(error,(http.HTTPException,OSError)) and k<4:
+                                self.pending.appendleft((i,f,k+1))
+                                self.inflight.pop(f,None)
+                            else:
+                                f.set_exception(error)
+                        if not isinstance(error,Cancelled):
+                            self.report("retry",link,str(error))
+                    else:
+                        self.scheduler.observe(link,n,time.monotonic()-then,latency)
+                        if self.policy.ledger:self.policy.ledger.observe(link,self.scheduler)
+                        for offset,(i,f,k) in enumerate(batch):
+                            if not f.done():
+                                head=self.prefix.pop(f,b"")
+                                part=memoryview(data)[offset*UNIT:(offset+1)*UNIT]
+                                if head or not self.direct or len(part)<UNIT:part=head+bytes(part)
+                                if len(part)<min(UNIT,self.size-i*UNIT):
+                                    self.prefix[f]=part
+                                    self.pending.appendleft((i,f,k))
+                                else:
+                                    winner=True
+                                    f.set_result(part)
+                            self.progress.pop(f,None)
+                            self.inflight.pop(f,None)
+                        self.report("tuning",link,self.count[link],self.width[link]*UNIT)
+                    self.cv.notify_all()
+                self.report("range",link,start,n,len(data),duplicate,winner,round(time.monotonic()-then,4))
+                if error and not isinstance(error,Reassign):
+                    if not self.ending: self.stop.wait(.4*2**min(batch[0][2],3))
+        finally:
+            if conn:
+                conn.close()
+
+    def close(self):
+        if not self.closed:
+            with self.cv:
+                self.ending=True
+                self.cv.notify_all()
+            for t in self.workers:
+                t.join()
+            for pool in self.pool.values():
+                while pool:pool.pop().close()
+            super().close()
+
+    def seekable(self): return True
+    def readable(self): return True
+    def tell(self): return self.pos
+
+    def seek(self,offset,whence=0):
+        new=(0,self.pos,self.size)[whence]+offset
+        if new<0: raise OSError("Negative seek")
+        self.pos=new
+        return new
+
+    def read(self,n=-1):
+        n=self.size-self.pos if n<0 else min(n,self.size-self.pos)
+        if n>64*1024**2:
+            raise ValueError("ZIP directory exceeds 64 MiB.")
+        out=bytearray()
+        while len(out)<n:
+            self.control.checkpoint(self.stop)
+            i,offset=divmod(self.pos,UNIT)
+            with self.cv:
+                if self.fatal: raise self.fatal
+                if self.direct:
+                    # Sequential readers never seek backwards during the copy.
+                    self.cache.pop(i-1,None)
+                for j in (() if self.direct else list(self.cache)):
+                    if j!=(self.size-1)//UNIT and (j<i-1 or (j>=i+self.window and self.window==1)):
+                        old=self.cache.pop(j)
+                        old.cancel()
+                        self.prefix.pop(old,None)
+                        self.progress.pop(old,None)
+                        self.rescued.discard(old)
+                        self.inflight.pop(old,None)
+                # Refill sequential lookahead in groups, retaining in-flight work.
+                refill=self.window<32 or i not in self.cache or i+self.window-32 not in self.cache
+                # Always serve the requested block, but bound speculative ZIP reads.
+                limit=max(i+1,(min(self.prefetch_end,self.size)+UNIT-1)//UNIT)
+                for j in range(i,min(i+self.window,limit)) if refill else ():
+                    if j not in self.cache:
+                        self.cache[j]=Future()
+                        if j==0 and self.seed and len(self.seed)==min(UNIT,self.size):
+                            self.cache[j].set_result(self.seed)
+                            self.seed=b""
+                        else: self.pending.append((j,self.cache[j],0))
+                f=self.cache[i]
+                if self.pending:self.cv.notify_all()
+                while not f.done():
+                    check(self.stop)
+                    self.cv.wait(.2)
+                    if f in self.inflight and not self.policy.rate and f not in self.rescued and not self.control.paused():
+                        owner,since=self.inflight[f]
+                        last,left=self.progress.get(f,(since,UNIT))
+                        s=self.scheduler
+                        cost=min((s.delay.get(l,.2)+UNIT/max(1,s.speed.get(l,UNIT)) for l in self.links
+                                  if l!=owner and l not in self.denied and not self.control.paused(l) and not self.policy.caps.get(l.name)),default=float("inf"))
+                        idle=time.monotonic()-last
+                        if (self.policy.mode in ("smart","max","custom") and len(self.prefix.get(f,b""))<=1
+                            and not self.policy.caps.get(owner.name) and idle>min(3,s.timeout(owner))
+                            and idle+left/max(1,s.speed.get(owner,UNIT))>cost+.4):
+                            self.rescued.add(f)
+                            self.pending.appendleft((i,f,0))
+                            self.report("rescue",owner,i)
+                            self.cv.notify_all()
+            if not out and not offset and n==len(f.result()):
+                self.pos+=n
+                return f.result()
+            chunk=f.result()[offset:offset+n-len(out)]
+            out.extend(chunk)
+            self.pos+=len(chunk)
+        return bytes(out)
+
+def atomic(path, obj):
+    tmp=path.with_suffix(".new")
+    with tmp.open("w",encoding="utf8") as f:
+        f.write(json.dumps(obj,ensure_ascii=False,separators=(",",":")))
+        f.flush()
+        os.fsync(f.fileno())
+    tmp.replace(path)
+
+
+def validate_tree(root):
+    if root.is_symlink() or root.is_junction():
+        raise ValueError("Unsafe staging path.")
+    if root.is_dir():
+        for p in root.rglob("*"):
+            if p.is_symlink() or p.is_junction() or (p.is_file() and p.stat().st_nlink>1):
+                raise ValueError("Unexpected link in staging folder.")
+
+
+def short_default(value,extract):
+    # Signed paths may contain hundreds of characters and should not be displayed.
+    if len(value)>120:
+        return "Archive" if extract else "Download"+(Path(value).suffix if re.fullmatch(r"\.[a-zA-Z0-9]{1,10}",Path(value).suffix) else "")
+    return value
+
+def stream_zstd(remote,z,dst,stop,report):
+    from backports import zstd
+    remote.seek(z.header_offset)
+    header=remote.read(30)
+    if len(header)!=30: raise zipfile.BadZipFile("Truncated ZIP header.")
+    sig,_,flags,method,_,_,_,_,_,n,extra=struct.unpack("<4s5H3I2H",header)
+    if sig!=b"PK\x03\x04" or method!=z.compress_type or flags!=z.flag_bits:
+        raise zipfile.BadZipFile("ZIP headers disagree.")
+    if remote.read(n).decode("utf8" if flags&2048 else "cp437")!=z.orig_filename:
+        raise zipfile.BadZipFile("ZIP paths disagree.")
+    start=remote.tell()+extra
+    if start+z.compress_size>z._end_offset:
+        raise zipfile.BadZipFile("Overlapping ZIP entries.")
+    remote.seek(start)
+    remain=z.compress_size
+    crc=written=0
+    decoder=zstd.ZstdDecompressor(options={zstd.DecompressionParameter.window_log_max:27})
+    while not decoder.eof:
+        remote.control.checkpoint(stop)
+        block=b""
+        if decoder.needs_input:
+            if not remain:raise zipfile.BadZipFile("Truncated Zstandard frame.")
+            block=remote.read(min(BUFFER,remain))
+            if not block:raise zipfile.BadZipFile("Incomplete ZIP entry.")
+            remain-=len(block)
+        data=decoder.decompress(block,min(BUFFER,z.file_size-written+1))
+        if data:
+            written+=len(data)
+            if written>z.file_size:raise zipfile.BadZipFile("ZIP size exceeded.")
+            crc=zlib.crc32(data,crc)
+            dst.write(data)
+            report("progress",len(data))
+    if remain or decoder.unused_data or written!=z.file_size or crc!=z.CRC:
+        raise zipfile.BadZipFile("Zstandard entry failed size or CRC verification.")
+
+def preview(url,link,ledger):
+    stop=threading.Event()
+    ctl=PauseControl([link])
+    p=Policy()
+    p.attach(ledger)
+    with p.lock:p.book(link,1)
+    try:url,size,tag,ranges=probe(url,link,stop,p,ctl)
+    finally:
+        if p.reserved.get(link.name):p.account(link,1)
+    if not tag or not ranges:raise ValueError("ZIP preview requires range support and a strong ETag.")
+    with Remote(url,size,tag,[link],stop,lambda *a:None,ctl,p) as r,zipfile.ZipFile(r) as z:
+        entries=[(f.filename,f.file_size,f.compress_size) for f in z.infolist() if not f.is_dir()]
+        if not 0<len(entries)<=10000:raise ValueError("Preview supports 1 to 10,000 files.")
+        return dict(tag=tag,size=size,entries=entries,read=p.used.get(link.name,0))
+
+def unpack(remote,folder,stop,report):
+    with zipfile.ZipFile(remote) as archive:
+        plan=[]
+        seen=set()
+        reused=set()
+        chosen=getattr(getattr(remote,"policy",None),"selection",None)
+        if chosen:
+            selected=set(chosen["names"])
+            if not selected or not selected.issubset(archive.namelist()):raise ValueError("ZIP selection changed.")
+        for z in sorted(archive.infolist(),key=lambda z:z.header_offset):
+            remote.control.checkpoint(stop)
+            if chosen and (z.is_dir() or z.filename not in selected):continue
+            if z.flag_bits&0x41:
+                raise ValueError("Encrypted ZIP. Save the file and enter its password in Strata.")
+            if z.compress_type not in (0,8,20,93):
+                raise ValueError(f"ZIP compression method {z.compress_type} cannot stream. Try Advanced extraction.")
+            if stat.S_ISLNK(z.external_attr>>16) or z.orig_filename!=z.filename:
+                raise ValueError("Unsafe ZIP entry.")
+            p=folder.joinpath(*(safe_name(s) for s in z.filename.removesuffix("/").split("/")))
+            if p in seen or (z.is_dir() and z.file_size):
+                raise ValueError("Duplicate or invalid ZIP entry.")
+            seen.add(p)
+            plan.append((z,p))
+            if p.is_file() and not z.is_dir() and p.stat().st_size==z.file_size:
+                crc=0
+                with p.open("rb") as f:
+                    while chunk:=f.read(BUFFER):
+                        remote.control.checkpoint(stop)
+                        crc=zlib.crc32(chunk,crc)
+                if crc==z.CRC:
+                    reused.add(p)
+        if any(p.is_file() and p not in seen for p in folder.rglob("*")):
+            raise ValueError("Unexpected files in partial ZIP output.")
+        total=sum(z.file_size for z,p in plan)
+        saved=sum(z.file_size for z,p in plan if p in reused)
+        need=max(0,total-saved-sum(p.stat().st_size for z,p in plan if p not in reused and p.is_file()))
+        report("space",need,shutil.disk_usage(folder).free)
+        space(folder,need)
+        report("total",total)
+        if saved: report("restored",saved)
+        remote.window=64
+        if chosen:
+            # Each selected run ends at the next excluded file. Lookahead
+            # cannot request blocks belonging entirely to excluded entries.
+            import bisect
+            excluded=sorted(z.header_offset for z in archive.infolist()
+                            if not z.is_dir() and z.filename not in selected)
+            excluded.append(archive.start_dir)
+        report("verified",saved)
+        for z,p in plan:
+            remote.control.checkpoint(stop)
+            if p in reused: continue
+            if z.is_dir():
+                p.mkdir(parents=True,exist_ok=True)
+                continue
+            if chosen:
+                remote.prefetch_end=excluded[bisect.bisect_right(excluded,z.header_offset)]
+            report("entry",z.filename)
+            p.parent.mkdir(parents=True,exist_ok=True)
+            if z.compress_type in (20,93):
+                with p.open("wb") as dst:stream_zstd(remote,z,dst,stop,report)
+                saved+=z.file_size
+                report("verified",saved)
+                continue
+            with archive.open(z) as src,p.open("wb") as dst:
+                while data:=src.read(BUFFER):
+                    remote.control.checkpoint(stop)
+                    dst.write(data)
+                    report("progress",len(data))
+                if dst.tell()!=z.file_size:
+                    raise ValueError("Incomplete ZIP entry.")
+            saved+=z.file_size
+            report("verified",saved)
+
+
+def untar(remote,folder,stop,report):
+    remote.window=64
+    seen=set()
+    with tarfile.open(fileobj=remote,mode="r|*",bufsize=BUFFER) as tar:
+        for item in tar:
+            remote.control.checkpoint(stop)
+            name=item.name.removeprefix("./").rstrip("/")
+            if name in ("",".") and item.isdir(): continue
+            p=folder.joinpath(*(safe_name(s) for s in name.split("/")))
+            if p in seen or not (item.isfile() or item.isdir()):
+                raise ValueError("Duplicate, link or special TAR entry rejected.")
+            seen.add(p)
+            if item.isdir():
+                p.mkdir(parents=True,exist_ok=True)
+                continue
+            report("space",item.size,shutil.disk_usage(folder).free)
+            space(folder,item.size)
+            report("entry",name)
+            p.parent.mkdir(parents=True,exist_ok=True)
+            with tar.extractfile(item) as src,p.open("wb") as dst:
+                while data:=src.read(BUFFER):
+                    remote.control.checkpoint(stop)
+                    dst.write(data)
+                    report("progress",len(data))
+                if dst.tell()!=item.size: raise ValueError("Incomplete TAR entry.")
+    if any(p.is_file() and p not in seen for p in folder.rglob("*")):
+        raise ValueError("Unexpected files in TAR output.")
+
+
+def publish(stage,target,extract):
+    """Keep the original basename for checkpoints. Allocate the copy at commit."""
+    suffix="" if extract else target.suffix
+    if not extract and target.name.lower().endswith((".tar.gz",".tar.bz2",".tar.xz")):
+        suffix="".join(target.suffixes[-2:])
+    base=target.name.removesuffix(suffix)
+    candidate=target
+    number=0
+    while True:
+        if not os.path.lexists(candidate):
+            try:
+                # Windows rename refuses an existing destination even if another
+                # worker created it immediately after the existence check.
+                for attempt in range(7):
+                    try:
+                        if os.name!="nt" and not extract:
+                            os.link(stage,candidate)
+                            stage.unlink()
+                        else:stage.rename(candidate)
+                        break
+                    except PermissionError:
+                        if attempt==6 or os.path.lexists(candidate): raise
+                        time.sleep(.025*(2**attempt))
+                return candidate
+            except OSError:
+                if not os.path.lexists(candidate):
+                    raise
+        number+=1
+        candidate=target.with_name(f"{base} ({number}){suffix}")
+
+
+def download(url,destination,name,links,extract,stop,report,expected="",control=None,policy=None):
+    folder=Path(destination).resolve(strict=True)
+    if not links or not folder.is_dir():
+        raise ValueError("Choose a folder and at least one connection.")
+    if expected and (extract or not re.fullmatch("[0-9a-fA-F]{64}",expected)):
+        raise ValueError("Use a 64-digit SHA-256 for file downloads only.")
+    policy=policy or Policy()
+    control=control or PauseControl(links)
+    report("status","Checking server")
+    control.checkpoint(stop)
+    original=url
+    policy.seed=b""
+    candidates=list(links)
+    if policy.mode=="saver": candidates.sort(key=lambda l:bool(policy.caps.get(l.name)))
+    while True:
+        control.checkpoint(stop)
+        eligible=[l for l in candidates if not control.paused(l) and policy.remaining(l)>0]
+        if not eligible: raise BudgetError("No selected connection has payload left.")
+        link=eligible[0]
+        with policy.lock: policy.book(link,1)
+        try:
+            url,size,tag,ranges=probe(original,link,stop,policy,control)
+            if control.paused(link): continue
+            break
+        except Reassign: continue
+        except AccessDenied:
+            report("denied",link,403)
+            candidates.remove(link)
+            links=[l for l in links if l!=link]
+            if not candidates: raise
+        except (OSError,http.HTTPException):
+            candidates.remove(link)
+            if not candidates: raise
+        finally:
+            if policy.reserved.get(link.name): policy.account(link,1)
+    if policy.selection and (extract!="zip" or policy.selection["tag"]!=tag or policy.selection["size"]!=size):
+        raise ValueError("Archive changed since preview. Preview it again.")
+    if policy.strict and not (tag or expected):
+        raise ValueError("Strict integrity needs a strong ETag or trusted SHA-256.")
+    if not ranges: report("status","Server ignored ranges · traffic may exceed payload")
+    if policy.seed and tag: report("bytes",link,1)
+    if extract=="auto":
+        if not ranges or not tag:
+            raise NeedStage()
+        else:
+            with Remote(url,size,tag,links,stop,report,control,policy) as sniff:
+                header=sniff.read(min(size,UNIT))
+            policy.seed=header
+            if header.startswith((b"PK\x03\x04",b"PK\x05\x06")): extract="zip"
+            elif header.startswith((b"7z\xbc\xaf",b"Rar!")): raise NeedStage()
+            elif header[257:262]==b"ustar" or urlsplit(url).path.lower().endswith((".tgz",".tar.gz",".tar.xz",".tar.bz2")): extract="tar"
+            elif header.startswith((b"\x1f\x8b",b"BZh",b"\xfd7zXZ",b"MSCF")): raise NeedStage()
+            else: extract=False
+    report("phase","extract" if extract else "file")
+    if not ranges: report("range_warning","Range unsupported · single stream may use extra network traffic")
+    report("validator","Strong ETag" if tag else "Expected SHA-256" if expected else "No strong validator")
+    default=unquote(urlsplit(url).path.split("/")[-1]) or "download"
+    target=folder/safe_name(name or (Path(short_default(default,True)).stem if extract else short_default(default,False)))
+    if extract and not ranges: raise ValueError("Extraction requires HTTP range support.")
+    parallel=bool(extract or (ranges and (tag or expected)))
+    active=links if parallel else [link]
+    control.set_active(active)
+    report("connections",active)
+    report("network_size",size)
+    control.checkpoint(stop)
+    tmp=folder/(".kestrel-"+(policy.local or os.urandom(16).hex()))
+    tmp.mkdir(exist_ok=bool(policy.local))
+    validate_tree(tmp)
+    stage=tmp/"output"
+    meta=tmp/"state.json"
+    signature=[hashlib.sha256(original.encode()).hexdigest(),tag,size,extract,target.name,expected]
+    if policy.selection:signature.append(policy.selection["names"])
+    resource=hashlib.sha256(urlsplit(url)._replace(query="",fragment="").geturl().encode()).hexdigest()
+    state={"source":signature,"offset":0,"resource":resource}
+    success=False
+    try:
+        if meta.exists():
+            state=json.loads(meta.read_text(encoding="utf8"))
+            if state["source"]!=signature:
+                old=state["source"]
+                if not ((expected and old[5]==expected and old[2:5]==signature[2:5]) or
+                        (tag and state.get("resource")==resource and old[1:]==signature[1:])):
+                    raise ValueError("Source changed. Check the replacement link or start a new job.")
+                state.update(source=signature,resource=resource)
+                atomic(meta,state)
+        elif stage.exists():
+            raise ValueError("Missing checkpoint. Discard this job and start again.")
+        else:
+            atomic(meta,state)
+        if extract:
+            stage.mkdir(exist_ok=True)
+            report("status","Extracting TAR" if extract=="tar" else "Verifying and extracting ZIP")
+            with Remote(url,size,tag,links,stop,report,control,policy) as remote:
+                (untar if extract=="tar" else unpack)(remote,stage,stop,report)
+        else:
+            digest=hashlib.sha256()
+            offset=state["offset"] if parallel and stage.exists() else 0
+            if offset:
+                report("status","Verifying checkpoint")
+                with stage.open("rb") as existing:
+                    good=0
+                    verified=digest.copy()
+                    left=offset
+                    while left:
+                        control.checkpoint(stop)
+                        piece=existing.read(min(BUFFER,left))
+                        if not piece: break
+                        left-=len(piece)
+                        digest.update(piece)
+                        point=offset-left
+                        block=state.get("blocks",{}).get(str(point))
+                        if block:
+                            if block!=digest.hexdigest(): break
+                            good=point
+                            verified=digest.copy()
+                if left or digest.hexdigest()!=state.get("hash"):
+                    offset=good
+                    digest=verified
+                    report("repair",good)
+            state["blocks"]={k:v for k,v in state.get("blocks",{}).items() if int(k)<=offset}
+            report("verified",offset)
+            report("total",size)
+            if offset: report("restored",offset)
+            if size is not None:
+                need=max(0,size-(stage.stat().st_size if stage.exists() else 0))
+                report("space",need,shutil.disk_usage(folder).free)
+                space(folder,need)
+            def copy(src,single=False):
+                with output(stage,offset,parallel,size) as dst:
+                    last=offset
+                    saved_at=time.monotonic()
+                    interval=(256 if (size or 0)>=10**9 else 8)*1024**2
+                    def save():
+                        dst.flush()
+                        os.fsync(dst.fileno())
+                        state.update(offset=dst.tell(),hash=digest.hexdigest())
+                        atomic(meta,state)
+                    try:
+                        while True:
+                            control.checkpoint(stop)
+                            if single:
+                                with policy.lock:
+                                    room=policy.remaining(link)
+                                if size is not None and dst.tell()==size: break
+                                if room<=0: raise BudgetError("Single stream reached its payload limit.")
+                                amount=min(65536,room)
+                                with policy.lock:policy.book(link,amount)
+                                try:data=src.read1(amount)
+                                except BaseException:
+                                    policy.account(link,amount)
+                                    raise
+                                policy.account(link,amount-len(data))
+                                if data:
+                                    policy.account(link,len(data),len(data),dst.tell())
+                                    report("bytes",link,len(data))
+                                    policy.pace(len(data),stop,link)
+                            else:
+                                data=src.read(UNIT)
+                            if not data: break
+                            control.checkpoint(stop)
+                            before=time.monotonic()
+                            dst.write(data)
+                            if not single:
+                                # Apply backpressure by admitting fewer future requests.
+                                # Keep completed and active ranges until consumed.
+                                if time.monotonic()-before>.05: src.window=max(32,src.window//2)
+                                elif src.window<64: src.window+=1
+                            digest.update(data)
+                            if parallel and policy.local and dst.tell()%(1024*1024)==0:
+                                state["blocks"][str(dst.tell())]=digest.hexdigest()
+                            report("progress",len(data))
+                            if policy.local and parallel and (dst.tell()-last>=interval or time.monotonic()-saved_at>=10):
+                                saved_at=time.monotonic()
+                                save()
+                                last=dst.tell()
+                    finally:
+                        if policy.local and parallel and (dst.tell()!=last or not meta.exists()): save()
+                    if size is not None and dst.tell()!=size: raise OSError("Incomplete download.")
+            if parallel:
+                report("status","Downloading")
+                with Remote(url,size,tag,links,stop,report,control,policy) as remote:
+                    remote.direct=True
+                    remote.window=64
+                    remote.seek(offset)
+                    copy(remote)
+            else:
+                report("status","Single stream · restarts on interruption")
+                conn=connect(url,link)
+                try:
+                    with request(conn,url,{}) as r:
+                        identity(r)
+                        if r.status!=200 or (tag and tag!=r.getheader("ETag")):
+                            raise ValueError(f"Failed full download (HTTP {r.status}).")
+                        if size is None and r.length is None and not r.chunked and not expected:
+                            raise ValueError("Unknown length. Supply a SHA-256.")
+                        if r.length is not None and size is not None and size!=r.length:
+                            raise ValueError("File size changed.")
+                        size=size if size is not None else r.length
+                        copy(r,True)
+                finally:
+                    conn.close()
+            if expected and digest.hexdigest()!=expected.lower():
+                state.update(offset=0)
+                atomic(meta,state)
+                raise ValueError("SHA-256 mismatch. Retry from the beginning.")
+            report("hash",digest.hexdigest())
+            if expected: report("verified",size or stage.stat().st_size)
+        control.checkpoint(stop)
+        target=publish(stage,target,extract)
+        success=True
+        return target
+    finally:
+        if success or not policy.local: shutil.rmtree(tmp,ignore_errors=True)
+
