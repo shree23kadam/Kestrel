@@ -1,0 +1,148 @@
+import ctypes
+import json
+import os
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from manager import Manager
+import extras
+from transfer import atomic
+
+ROOT=Path(__file__).resolve().parent
+HOME=Path(os.environ["LOCALAPPDATA"])/"TwinPort"/"2.3.0"
+TEST="--smoke" in sys.argv
+
+
+class Bridge:
+    def dispatch(self,action,payload=None):
+        try:
+            if action=="snapshot": return manager.snapshot()
+            if action=="queue": manager.enqueue(payload)
+            elif action=="job": manager.action(*payload)
+            elif action=="watch":
+                manager.sequence=ctypes.windll.user32.GetClipboardSequenceNumber()
+                manager.watch=bool(payload)
+            elif action=="power": extras.arm(manager,payload)
+            elif action=="menu": extras.explorer(payload)
+            elif action=="folder":
+                chosen=window.create_file_dialog(webview.FileDialog.FOLDER)
+                return chosen[0] if chosen else ""
+            elif action=="reports": os.startfile(str(manager.home))
+            elif action=="refresh": threading.Thread(target=manager.refresh,daemon=True).start()
+            elif action=="limit":
+                manager.limit=max(1,min(6,int(payload)))
+                atomic(manager.prefs,{"limit":manager.limit})
+            elif action=="hide":
+                if not tray.visible: raise ValueError("Tray icon unavailable.")
+                window.hide()
+            elif action=="extension":
+                import shutil
+                target=HOME/"Browser"
+                if not target.exists(): shutil.copytree(ROOT/"Browser",target)
+                os.startfile(str(target))
+            return True
+        except Exception as e:
+            return {"error":str(e)}
+
+
+class Handoff(BaseHTTPRequestHandler):
+    def log_message(self,*args): pass
+    def do_POST(self):
+        try:
+            origin=self.headers.get("Origin","")
+            n=int(self.headers.get("Content-Length",0))
+            if not (origin.startswith("chrome-extension://") and self.path=="/review"
+                    and self.headers.get("Host")=="127.0.0.1:49330" and 0<n<16384):
+                raise ValueError()
+            value=self.rfile.read(n).decode()
+            u=urlsplit(value)
+            if u.scheme not in ("http","https") or not u.hostname or u.username is not None:
+                raise ValueError()
+            manager.pending=value
+            window.show()
+            window.restore()
+            self.send_response(204)
+            self.end_headers()
+        except Exception:
+            self.send_error(400)
+
+
+def background():
+    global tray
+    import pystray
+    from PIL import Image
+    def show(*args):
+        window.show()
+        window.restore()
+    tray=pystray.Icon("TwinPort 2",Image.open(ROOT/"mark.ico"),"TwinPort 2.3.0",
+                      menu=pystray.Menu(pystray.MenuItem("Open TwinPort",show,default=True),
+                                        pystray.MenuItem("Save and quit",lambda:window.destroy())))
+    threading.Thread(target=tray.run,daemon=True).start()
+    for fn in (manager.monitor,manager.loop):
+        threading.Thread(target=fn,daemon=True).start()
+    try:
+        server=ThreadingHTTPServer(("127.0.0.1",49330),Handoff)
+        threading.Thread(target=server.serve_forever,daemon=True).start()
+    except OSError:
+        manager.logging_error="Browser handoff port is in use."
+    if TEST:
+        for _ in range(80):
+            time.sleep(.25)
+            try:
+                if window.evaluate_js("document.body.dataset.ready==='yes'"):
+                    checks=window.evaluate_js("""(()=>{
+                      edit(); $('mode').value='auto'; modeChanged();
+                      const ok=$('modal').open && !$('passrow').hidden && $('strategy').options.length===6;
+                      $('strategy').value='custom';strategyChanged();
+                      const cards=card({id:'x',state:'Complete',mode:'file',strategy:'smart',used:{A:123},active:[],names:['A'],stats:{},caps:{},curves:{A:[12,15]},size:123,done:123,total:123,seconds:1});
+                      closeDialog();go('Settings');
+                      const visible=!$('settings').hidden;go('Downloads');
+                      return ok && visible && cards.includes('Unique this attempt') && cards.includes('polyline')
+                    })()""")
+                    if not checks: raise RuntimeError("Interface check failed")
+                    (HOME/"smoke.txt").write_text(window.evaluate_js("document.body.innerText")+"\nControls, settings and history charts passed.",encoding="utf8")
+                    break
+            except Exception: pass
+        window.destroy()
+
+
+if __name__=="__main__":
+    if "--self-test" in sys.argv:
+        import unittest, test_transfer, test_v2, test_advanced, test_new
+        HOME.mkdir(exist_ok=True,parents=True)
+        with (HOME/"self-test.log").open("w") as output:
+            suite=unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromModule(m) for m in [test_transfer,test_v2,test_advanced,test_new])
+            result=unittest.TextTestRunner(stream=output,verbosity=2).run(suite)
+        sys.exit(0 if result.wasSuccessful() else 1)
+    import webview
+    incoming=""
+    if len(sys.argv)==3 and sys.argv[1]=="--shortcut":
+        try: incoming=extras.shortcut(sys.argv[2])
+        except Exception:
+            ctypes.windll.user32.MessageBoxW(None,"Choose a valid HTTP or HTTPS shortcut.","TwinPort",0)
+            sys.exit(1)
+    mutex=ctypes.windll.kernel32.CreateMutexW(None,False,"Local\\TwinPort_2_3_0")
+    if ctypes.windll.kernel32.GetLastError()==183:
+        if incoming:
+            import http.client
+            try:
+                conn=http.client.HTTPConnection("127.0.0.1",49330,timeout=2)
+                conn.request("POST","/review",incoming.encode(),{"Origin":"chrome-extension://shortcut"})
+                if conn.getresponse().status==204: sys.exit(0)
+            except OSError: pass
+        ctypes.windll.user32.MessageBoxW(None,"TwinPort is already running. Check the system tray.","TwinPort",0)
+        sys.exit(0)
+    manager=Manager(HOME if not TEST else HOME/"smoke")
+    manager.pending=incoming
+    tray=None
+    window=webview.create_window("TwinPort  ·  2.3.0",html=(ROOT/"index.html").read_text(encoding="utf8"),
+        js_api=Bridge(),width=1160,height=790,min_size=(780,540),background_color="#F5F7FC",hidden=TEST)
+    try:
+        webview.start(background,gui="edgechromium",private_mode=False,storage_path=str(manager.home/"web"))
+    finally:
+        if tray: tray.stop()
+        manager.shutdown()

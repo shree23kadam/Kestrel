@@ -1,0 +1,6 @@
+{
+"manifest_version":3,"name":"Send to TwinPort","version":"2.3.0",
+"description":"Review a direct download link in the running TwinPort desktop application.",
+"permissions":["contextMenus","notifications"],"host_permissions":["http://127.0.0.1:49330/*"],
+"background":{"service_worker":"send.js"}
+}

@@ -1,0 +1,31 @@
+$ErrorActionPreference = 'Stop'
+Set-Location -LiteralPath $PSScriptRoot
+$version = '2.3.0'
+$name = "TwinPort-$version"
+$py = (Resolve-Path '../../.build-env/Scripts/python.exe').Path
+$root = (Resolve-Path '../..').Path
+$release = Join-Path $root "releases/v$version"
+if (Test-Path -LiteralPath $release) { throw 'Release exists. Create a new version.' }
+$stage = Join-Path $root ("build/" + $name + "-" + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $stage | Out-Null
+Write-Output $stage
+& "$PSScriptRoot/Core/make.ps1"
+& $py -m PyInstaller --add-binary "$PSScriptRoot/Core/Worker.exe:Core" --add-data "$PSScriptRoot/Core/License.txt:Core" --name $name --windowed --onefile --noupx --icon "$PSScriptRoot/mark.ico" --add-data "$PSScriptRoot/index.html:." --add-data "$PSScriptRoot/mark.ico:." --add-data "$PSScriptRoot/Browser:Browser" --hidden-import pystray._win32 --hidden-import webview.platforms.edgechromium --hidden-import webview.platforms.winforms --hidden-import clr --collect-all clr_loader --distpath $stage --workpath "$stage/work" --specpath $stage --log-level WARN desktop.py
+if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
+$exe = Join-Path $stage "$name.exe"
+$env:PATH="$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+foreach ($test in @('--self-test','--smoke')) {
+    $start = Get-Date
+    $p = Start-Process -FilePath $exe -ArgumentList $test -WindowStyle Hidden -PassThru -Wait
+    if ($p.ExitCode -ne 0) { throw "Failed $test" }
+    $log = if ($test -eq '--smoke') {'smoke.txt'} else {'self-test.log'}
+    $file = Get-Item "$env:LOCALAPPDATA/TwinPort/$version/$log"
+    if ($file.LastWriteTime -lt $start -or $file.Length -eq 0) { throw "Missing $test output" }
+    Get-Content $file.FullName -Tail 8
+}
+New-Item -ItemType Directory -Path $release | Out-Null
+[IO.File]::Copy($exe,(Join-Path $release "$name.exe"),$false)
+Copy-Item Core/License.txt "$release/7-Zip-License.txt"
+Copy-Item '../../.build-env/Lib/site-packages/backports_zstd-1.9.0.dist-info/licenses/*.txt' $release
+Get-FileHash "$release/$name.exe"
+
