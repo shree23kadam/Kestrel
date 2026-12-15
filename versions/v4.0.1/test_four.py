@@ -1,0 +1,37 @@
+import tempfile, unittest, threading
+from unittest.mock import Mock,patch
+from manager import Manager
+from transfer import Policy
+class Four(unittest.TestCase):
+    def test_settings(self):
+        with tempfile.TemporaryDirectory() as home:
+            m=Manager(home)
+            m.defaults(dict(limit=3,cap=2.5,folder=home,output="auto"))
+            m.defaults(dict(limit=4))
+            data=Manager(home)
+            self.assertEqual((data.limit,data.ledger.cap,data.output,data.folder),(4,2.5,"auto",home))
+            for v in [-1,.01,float("nan"),float("inf")]:
+                with self.assertRaises(ValueError): m.defaults(dict(cap=v))
+    def test_shared_rate(self):
+        with tempfile.TemporaryDirectory() as home:
+            m=Manager(home)
+            m.defaults(dict(cap=1))
+            stop=Mock()
+            stop.wait.return_value=False
+            with patch("transfer.time.monotonic",return_value=50):
+                for i in (1,2):
+                    p=Policy()
+                    p.attach(m.ledger)
+                    p.pace(524288,stop,Mock(name="interface"))
+                    stop.wait.assert_called_with(i*.5)
+
+    def test_theme_survives_restart(self):
+        with tempfile.TemporaryDirectory() as home:
+            m=Manager(home)
+            for theme in ("dark","light"):
+                m.defaults({"theme":theme})
+                m.defaults({"cap":3})
+                m=Manager(home)
+                self.assertEqual(m.theme,theme)
+            with self.assertRaises(ValueError): m.defaults({"theme":"invalid"})
+            self.assertEqual(Manager(home).theme,"light")
