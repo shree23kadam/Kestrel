@@ -1,0 +1,3 @@
+curl_cffi==0.17.1
+libtorrent==2.1.3
+certifi==2026.11.20
