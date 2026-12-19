@@ -1,5 +1,9 @@
 # Kestrel release history
 
+## [v4.0.15 - Adaptive downloads and parallel ZIP extraction](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.15)
+
+Automatic compares HTTP/1.1, HTTP/2 and HTTP/3 on large HTTPS transfers. Kestrel adjusts worker counts as speeds change, passes completed blocks to the writer earlier and decodes eligible ZIP entries in parallel.
+
 ## [v4.0.14 - Separate CPU pools for large downloads](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.14)
 
 Large transfers use separate CPU pools for network reads and ordered writes with hashing. Smart targets eight requests and Max targets twelve on eligible files and streaming archives.
