@@ -1,0 +1,376 @@
+import hashlib
+import io
+import os
+import tempfile
+import threading
+import unittest
+import zipfile
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from unittest.mock import patch
+
+from transfer import Link, PauseControl, download, Cancelled, BLOCK
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def do_GET(self):
+        server = self.server
+        data = server.data
+        query = self.headers.get("Range")
+        server.calls.append((self.client_address[0], query))
+        if ((server.mode=="denyB" and self.client_address[0]=="127.0.0.2")
+            or (server.mode=="denyA" and self.client_address[0]=="127.0.0.1")
+            or (server.mode=="denyRanges" and query!="bytes=0-0")):
+            self.send_error(403)
+            return
+        if query and server.mode != "single":
+            a, b = map(int, query[6:].split("-"))
+            self.send_response(206)
+            if server.mode == "bad" and b:
+                a += 1
+            self.send_header("Content-Range", f"bytes {a}-{b}/{len(data)}")
+            data = data[a:b+1]
+            if server.mode != "untagged" and not (server.mode=="untaggedB" and self.client_address[0]=="127.0.0.2"):
+                tag = "other" if b and server.mode == "change" else "v1"
+                self.send_header("ETag", f'"{tag}"')
+        else:
+            self.send_response(200)
+        self.send_header("Content-Length", str(len(data)))
+        if server.mode=="named":
+            self.send_header("Content-Disposition","attachment; filename*=UTF-8''Project%20v2.1.zip")
+        self.end_headers()
+        try:
+            self.wfile.write(data)
+        except OSError:
+            pass
+
+
+def archive(name, data, method=zipfile.ZIP_DEFLATED):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=method) as z:
+        z.writestr(name, data)
+        z.writestr("more/file.txt", b"hello")
+    return buf.getvalue()
+
+
+class Tests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+        cls.url = f"http://127.0.0.1:{cls.server.server_port}/file"
+        cls.payload = os.urandom(6 * BLOCK + 79)
+        cls.links = [Link("A", "127.0.0.1", 1 if os.name == "nt" else 0),
+                     Link("B", "127.0.0.2", 0)]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dest = Path(tmp.name)
+        self.server.calls = []
+        self.server.data = self.payload
+        self.server.mode = "normal"
+        self.stop = threading.Event()
+        self.events = []
+
+    def fetch(self, extract=False, expected=""):
+        return download(self.url, self.dest, "result", self.links, extract,
+                        self.stop, lambda *e: self.events.append(e), expected)
+
+    def test_large_file_lanes(self):
+        import transfer as tr
+        self.server.data=self.payload*11
+        expected=hashlib.sha256(self.server.data).hexdigest()
+        events=[]
+        result=tr.download(self.url,self.dest,"large.bin",self.links[:1],False,
+                           self.stop,lambda *event:events.append(event),expected)
+        self.assertIn(8,[e[2] for e in events if e[0]=="tuning"])
+        with result.open("rb") as source:
+            self.assertEqual(hashlib.file_digest(source,"sha256").hexdigest(),expected)
+
+    def test_core_pipeline(self):
+        import core_pools as cp
+        import transfer as tr
+        masks=cp.pools()
+        if masks:
+            self.assertFalse(masks[0]&masks[1])
+            for i in (0,1):
+                with cp.assigned(i):
+                    change=cp.c.windll.kernel32.SetThreadAffinityMask
+                    self.assertEqual(change(-2,masks[i]),masks[i])
+        data=os.urandom(9*1024**2+13)
+        self.server.data=archive("large.bin",data)
+        p=tr.Policy()
+        p.mode="max"
+        out=tr.download(self.url,self.dest,"speed",self.links,"zip",self.stop,lambda *a:None,policy=p)
+        self.assertEqual((out/"large.bin").read_bytes(),data)
+        self.assertEqual((out/"more/file.txt").read_bytes(),b"hello")
+
+    def test_selected_parallel(self):
+        import transfer as tr
+        buf=io.BytesIO()
+        with zipfile.ZipFile(buf,"w") as z:
+            z.writestr("chosen.bin",self.payload)
+            z.writestr("skip.bin",self.payload)
+        self.server.data=buf.getvalue()
+        p=tr.Policy()
+        p.mode="saver"
+        p.selection=dict(size=len(self.server.data),tag='"v1"',names=["chosen.bin"])
+        out=tr.download(self.url,self.dest,"parallel",self.links,"zip",self.stop,lambda *a:None,policy=p)
+        self.assertEqual((out/"chosen.bin").read_bytes(),self.payload)
+        self.assertFalse((out/"skip.bin").exists())
+        offsets=[(ip,int(q.split("=")[1].split("-")[0])) for ip,q in self.server.calls if q!="bytes=0-0"]
+        self.assertEqual(len({ip for ip,x in offsets if x<len(self.payload)}),2)
+        self.assertFalse(any(len(self.payload)+tr.UNIT<x<len(self.server.data)-2*tr.UNIT for _,x in offsets))
+
+    def test_denied_range_zip(self):
+        self.server.mode="denyB"
+        self.server.data=archive("test.bin",self.payload,zipfile.ZIP_STORED)
+        result=self.fetch("zip")
+        self.assertEqual((result/"test.bin").read_bytes(),self.payload)
+        self.assertTrue(any(e[0]=="denied" for e in self.events))
+
+    def test_denied_probe(self):
+        self.server.mode="denyA"
+        result=self.fetch(expected=hashlib.sha256(self.payload).hexdigest())
+        self.assertEqual(result.read_bytes(),self.payload)
+        self.assertEqual(sum(ip=="127.0.0.1" for ip,q in self.server.calls),1)
+
+    def test_all_denied(self):
+        self.server.mode="denyRanges"
+        with self.assertRaisesRegex(ValueError,"403"): self.fetch()
+
+    def test_archive_output_names(self):
+        self.server.data=archive("sample.txt",b"test")
+        def get(name=""):
+            result=download(self.url+"/Example.zip",self.dest,name,self.links,True,self.stop,lambda *a:None)
+            self.assertEqual((result/"sample.txt").read_bytes(),b"test")
+            return result.name
+        self.assertEqual(get(),"Example")
+        self.server.mode="named"
+        self.assertEqual(get(),"Project v2.1")
+        self.assertEqual(get(),"Project v2.1 (1)")
+        self.assertEqual(get("Custom"),"Custom")
+
+    def test_trickle(self):
+        import transfer as tr
+        self.assertTrue(tr.slow_body(16,65536,300000))
+        self.assertFalse(tr.slow_body(10,65536,300000))
+        self.assertFalse(tr.slow_body(16,700000,300000))
+        hit=[]
+        def simulate(elapsed,count,left):
+            if not hit and left>131072:
+                hit.append(count)
+                return True
+            return False
+        with patch.object(tr,"slow_body",simulate):
+            result=self.fetch()
+        self.assertTrue(hit)
+        self.assertEqual(result.read_bytes(),self.payload)
+        self.assertTrue(any(int(q[6:].split("-")[0])%tr.UNIT in (hit[0],hit[0]+1) for _,q in self.server.calls if q))
+
+    def test_parallel(self):
+        result = self.fetch(expected=hashlib.sha256(self.payload).hexdigest())
+        self.assertEqual(result.read_bytes(), self.payload)
+        self.assertEqual({ip for ip, q in self.server.calls if q != "bytes=0-0"},
+                         {"127.0.0.1", "127.0.0.2"})
+
+    def zarchive(self,data,method=93,damage=False):
+        import struct,zlib
+        from backports import zstd
+        packed=zstd.compress(data)
+        buf=io.BytesIO()
+        with zipfile.ZipFile(buf,"w") as f:f.writestr("file.bin",packed)
+        raw=bytearray(buf.getvalue())
+        cd=raw.rindex(b"PK\x01\x02")
+        for loc,base in [(8,14),(cd+10,cd+16)]:
+            struct.pack_into("<H",raw,loc,method)
+            struct.pack_into("<III",raw,base,zlib.crc32(data)^int(damage),len(packed),len(data))
+        return bytes(raw)
+
+    def test_zstandard(self):
+        data=self.payload+b"x"*2000000
+        self.server.data=self.zarchive(data)
+        self.assertEqual((self.fetch(True)/"file.bin").read_bytes(),data)
+
+    def test_legacy_zstandard(self):
+        self.server.data=self.zarchive(b"abc",20)
+        self.assertEqual((self.fetch(True)/"file.bin").read_bytes(),b"abc")
+
+    def test_zstandard_crc(self):
+        self.server.data=self.zarchive(b"abc",damage=True)
+        with self.assertRaises(zipfile.BadZipFile):self.fetch(True)
+        self.assertFalse(list(self.dest.iterdir()))
+
+    def test_long_signed_name(self):
+        from transfer import short_default
+        self.assertEqual(short_default("a"*771,True),"Archive")
+
+    def test_zip(self):
+        large = self.payload * 3
+        self.server.data = archive("nested/large.bin", large)
+        result = self.fetch(True)
+        self.assertEqual((result / "nested/large.bin").read_bytes(), large)
+        self.assertEqual(sum(e[2] for e in self.events if e[0] == "bytes"), len(self.server.data))
+        self.assertLess(next(i for i,e in enumerate(self.events) if e[0] == "progress"),
+                        max(i for i,e in enumerate(self.events) if e[0] == "bytes"))
+        self.assertEqual((result / "more/file.txt").read_bytes(), b"hello")
+        self.assertEqual(list(self.dest.iterdir()), [result])
+
+    def test_corrupt(self):
+        self.server.data = archive("sample", b"abcdef", 0).replace(b"abcdef", b"bbcdef")
+        with self.assertRaises(zipfile.BadZipFile):
+            self.fetch(True)
+        self.assertFalse(list(self.dest.iterdir()))
+
+    def test_paths(self):
+        for name in ("../escape", "bad:stream", "CON.txt", "C:/exit", "a/../b"):
+            self.server.data = archive(name, b"bad")
+            with self.assertRaises(ValueError):
+                self.fetch(True)
+            self.assertFalse(list(self.dest.iterdir()))
+
+    def test_changed_or_bad_range(self):
+        for mode in ("change", "bad"):
+            self.server.mode = mode
+            with self.assertRaises(ValueError):
+                self.fetch()
+            self.assertFalse(list(self.dest.iterdir()))
+
+    def test_fallback(self):
+        self.server.mode = "single"
+        self.assertEqual(self.fetch().read_bytes(), self.payload)
+        self.assertEqual(self.server.calls[-1][1], None)
+
+    def test_weak_identity(self):
+        self.server.mode = "untagged"
+        self.assertEqual(self.fetch().read_bytes(), self.payload)
+        self.assertEqual(self.server.calls[-1][1], None)
+
+    def test_hash(self):
+        with self.assertRaisesRegex(ValueError, "mismatch"):
+            self.fetch(expected="0"*64)
+        self.assertFalse(list(self.dest.iterdir()))
+
+    def test_existing(self):
+        (self.dest/"result").write_text("keep")
+        result=self.fetch()
+        self.assertEqual(result.name,"result (1)")
+        self.assertEqual(result.read_bytes(),self.payload)
+        self.assertEqual((self.dest/"result").read_text(), "keep")
+
+    def test_space(self):
+        self.server.data = archive("a", b"x"*5000)
+        with patch("transfer.shutil.disk_usage") as usage:
+            usage.return_value.free = 1024
+            with self.assertRaisesRegex(ValueError, "Insufficient"):
+                self.fetch(True)
+        self.assertFalse(list(self.dest.iterdir()))
+
+    def test_cancel(self):
+        def cancel(kind, *args):
+            if kind == "progress":
+                self.stop.set()
+        with self.assertRaises(Cancelled):
+            download(self.url, self.dest, "", self.links, False, self.stop, cancel)
+        self.assertFalse(list(self.dest.iterdir()))
+
+    def start_controlled(self, callback, extract=False):
+        self.control = PauseControl(self.links)
+        self.errors = []
+        def run():
+            try:
+                download(self.url, self.dest, "result", self.links, extract,
+                         self.stop, callback, control=self.control)
+            except Exception as exc:
+                self.errors.append(exc)
+        self.thread = threading.Thread(target=run, daemon=True)
+        self.thread.start()
+        self.addCleanup(self.thread.join, 5)
+        self.addCleanup(self.stop.set)
+
+    def check_pause(self, extract=False):
+        paused = threading.Event()
+        progress = []
+        def report(kind, value, *rest):
+            if kind == "progress":
+                progress.append(value)
+                if len(progress) == 1:
+                    self.control.toggle()
+                    paused.set()
+        self.start_controlled(report, extract)
+        self.assertTrue(paused.wait(5))
+        self.thread.join(0.25)
+        self.assertTrue(self.thread.is_alive())
+        self.assertEqual(len(progress), 1)
+        self.assertFalse((self.dest/"result").exists())
+        self.control.toggle()
+        self.thread.join(10)
+        self.assertFalse(self.thread.is_alive())
+        self.assertEqual(self.errors, [])
+        result = self.dest/"result"
+        if extract:
+            result = result/"sample"
+        self.assertEqual(result.read_bytes(), self.payload)
+
+    def test_pause_file(self):
+        self.check_pause()
+
+    def test_pause_zip(self):
+        self.server.data = archive("sample", self.payload, 0)
+        self.check_pause(True)
+
+    def test_pause_single(self):
+        self.server.mode = "single"
+        self.check_pause()
+
+    def test_pause_individual(self):
+        first, second = self.links
+        held = threading.Event()
+        def report(kind, value, *rest):
+            if kind == "connections":
+                self.control.toggle(second)
+            elif kind == "progress" and not held.is_set():
+                self.control.toggle(first)
+                held.set()
+        # Exceed the prefetch window so that the resumed adapter must fetch new blocks.
+        self.server.data = self.payload * 3
+        self.start_controlled(report)
+        self.assertTrue(held.wait(5))
+        self.assertTrue(self.control.paused())
+        self.thread.join(0.25)
+        self.assertTrue(self.thread.is_alive())
+        self.assertEqual({ip for ip, _ in self.server.calls}, {first.ip})
+        self.control.toggle()
+        self.control.toggle(second)
+        self.assertTrue(self.control.paused())
+        self.control.toggle()
+        self.assertTrue(self.control.paused(first))
+        self.thread.join(10)
+        self.assertFalse(self.thread.is_alive())
+        self.assertEqual(self.errors, [])
+        self.assertIn(second.ip, {ip for ip, _ in self.server.calls})
+        self.assertEqual((self.dest/"result").read_bytes(), self.server.data)
+
+    def test_cancel_paused(self):
+        held = threading.Event()
+        def report(kind, *args):
+            if kind == "progress":
+                self.control.toggle()
+                held.set()
+        self.start_controlled(report)
+        self.assertTrue(held.wait(5))
+        self.stop.set()
+        self.thread.join(5)
+        self.assertFalse(self.thread.is_alive())
+        self.assertIsInstance(self.errors[0], Cancelled)
+        self.assertFalse(list(self.dest.iterdir()))
+

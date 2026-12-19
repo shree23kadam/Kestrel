@@ -1,5 +1,9 @@
 # Kestrel release history
 
+## [v4.0.14 - Separate CPU pools for large downloads](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.14)
+
+Large transfers use separate CPU pools for network reads and ordered writes with hashing. Smart targets eight requests and Max targets twelve on eligible files and streaming archives.
+
 ## [v4.0.13 - Connections panel and ZIP selection fixes](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.13)
 
 The Connections panel shows HTTP 403 when a server refuses an adapter. Selective ZIP extraction stops parallel reads at the block containing the next unselected file.
