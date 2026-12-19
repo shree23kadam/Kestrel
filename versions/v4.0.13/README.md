@@ -1,0 +1,99 @@
+# Kestrel 4.0.13 for Windows x64
+
+Kestrel only (minimum 0) intercepts ordinary direct archive and installer clicks before navigation. Refresh existing tabs after updating. For server-triggered downloads Brave can start first. Accepted transfers are canceled and cleared in Brave. ZIP extraction uses the server filename or link stem. Existing settings require no migration.
+
+Hotfix for the Connections panel and ZIP selection. Refused connections show HTTP 403. Parallel reads stop at the block containing the next unselected entry. The shared profile, limits and saved data are unchanged.
+
+Remove keeps files by default. Check the delete option to remove the exact output shown, including an extracted folder and its contents. Windows uses the Recycle Bin where available. Removing a record discards resume information. The dashboard shows its last update and retries delayed updates automatically. No profile migration is needed.
+
+Run **Kestrel-Setup-4.0.13.exe** to install for this Windows user, or double-click **Kestrel-4.0.13.exe** for standalone use. The installer adds Start menu shortcuts and an optional desktop shortcut. Kestrel 4.0.13 reuses the 4.0.0 profile, queue and limits. Light mode is the initial fallback. The app saves subsequent theme choices in preferences.json. Close earlier 4.0.x builds before starting this patch. Use Connections → Refresh in New download or Edit limits to rescan without clearing your form. An empty list fills automatically when adapters appear. Versions before 4.0.0 keep independent profiles. Reapply metered limits before use. Uninstall through Windows Installed apps. Downloads and profile data remain. Remove the unpacked extension separately in your browser. Python is bundled. The desktop interface uses Microsoft Edge WebView2 Runtime. This build is unsigned. An earlier version can finish an existing transfer independently. New jobs and history stay separate.
+
+Shares the 4.0.0 profile. Saved jobs stay with their previous versions unless copied explicitly. Includes backports.zstd and Zstandard. See LICENSE.txt and LICENSE_zstd.txt.
+
+## Advanced extraction
+Select Advanced to download first, then extract. This uses temporary archive space. Enter a direct URL for the first volume and the remaining URLs in sequence. Supported names include .part01.rar, .rar with .r00 and .7z.001. A supplied SHA-256 applies to the first volume. Every volume digest is recorded in the report. Use the password field under Speed, schedule and verification. Passwords are kept in process memory. After reopening, use Update link / password before resuming. ZIP now streams Zstandard as well. Advanced jobs check format checksums when available, limit parallel ZIP work by available CPU and memory and use one lane on rotating or unidentified drives. Stopping during extraction retains downloaded parts and restarts local extraction on resume.
+
+Includes unmodified 7-Zip 26.06 by Igor Pavlov. See 7-Zip-License.txt and https://github.com/ip7z/7zip/releases/tag/26.06 for license and corresponding source.
+
+## Adaptive scheduling
+
+The 4.0.x queue is shared without migration. A rejected adapter disconnecting or a second adapter appearing leaves a working transfer running. Newly available connections join on the next attempt. Reload the 4.0.13 extension for its separate loopback port 49371.
+
+For parallel downloads, adapters with the same IPv4 gateway share four request slots per job (at least one each if more than four are present). Each independent route ramps from two to four. After three successful measurements per connection the shared pool weights slots by smoothed per-stream throughput. Faster workers pull new blocks immediately. A paused adapter releases its allocation as requests finish. The gateway match is a heuristic. Different routers can use the same gateway address.
+
+The scheduler adjusts request sizes in powers of two from 512 KiB to 4 MiB with separate growth and shrink thresholds. When few queued blocks remain it uses short requests. An ordered read blocked by a slow request can ask another uncapped adapter for that block after 1.25–3 seconds without progress. This can increase payload usage. Rate-limited jobs skip these duplicate requests. Speed readings use the last four samples and the graph retains raw sample rates.
+
+## Using multiple connections
+
+1. Connect Wi-Fi and USB tethering. Check that the phone is using cellular data. Windows may call the phone connection Ethernet.
+2. Add a download, paste a direct HTTP or HTTPS link, and select an existing folder. Existing files and folders are preserved. Kestrel adds (1), (2), and so on to the new copy when it finishes. The final path appears in History. Version 4.0.13 uses a separate queue from 2.0.0.
+3. Select both adapters. Only the first is checked by default. For metered traffic, enter a budget in MiB beside the adapter. Blank or zero means unlimited. Leave room for overhead. The budget measures job payload, including probes and downloaded retries, and excludes protocol overhead and other apps. A crash can lose recent accounting. It is not a carrier billing limit.
+4. Choose a combined speed limit per job or leave it unlimited. A future start time uses the computer's local clock. Keep Kestrel running and Windows awake. You can hide the window in the tray.
+5. Check the connection counters to see which adapters fetched bytes. The scheduler adjusts request sizes and worker counts per adapter. Two routes may share a bottleneck. Speeds depend on the server, signal, disk, and CPU.
+
+## Integrity and recovery
+
+- **File** uses parallel ranges with a strong ETag or an expected SHA-256. Supply the publisher's SHA-256 when available. Otherwise a computed digest is a record of the bytes received. Single-stream transfers restart after interruptions.
+- **ZIP** reads the archive directory and extracts unencrypted Stored, Deflate or Zstandard (93 and 20) entries directly to a staging folder. Completed entries are checked by CRC before reuse. A partial entry starts over.
+- **TAR** streams regular files and folders from TAR, gzip, bzip2 or xz archives. It restarts extraction after interruption. Links and special entries are unsupported. Use trusted archives. TAR does not provide a checksum for each file's contents.
+- Both extraction modes require byte ranges. Free space must cover extracted files. There is no full archive copy. The final name appears only after successful processing.
+- Pause a single connection or the whole job. An outstanding read may finish. Already buffered data may still use your connection. **Save for later** stops the job on disk. Resume verifies supported checkpoints. After an unexpected exit, look for saved jobs and click Resume. Leave the hidden .kestrel-… staging directory in place. Removing an unfinished job deletes its partial files.
+- Temporary connection failures trigger retries. If the phone changes address or a budget runs out, save the job, check the adapter list, edit limits and resume. Use Update link / password for expired links. Reuse requires matching identity. A changed source may require a fresh job.
+
+## Reports and browser integration
+
+**Report** opens a JSON summary. The matching .jsonl contains timestamped samples and request events under %LOCALAPPDATA%\Kestrel\4.0.0. CPU, memory and disk activity are system-wide. Request timing includes setup and time to response headers. Reports can reveal hostnames, local paths and filenames. The queue protects stored URLs with Windows DPAPI under your account. Removing a job also deletes its local reports.
+
+For optional Brave, Chrome or Edge integration, use Settings → Open extension folder. In the browser's extensions manager enable Developer mode and select Load unpacked, then choose the Browser folder. With Kestrel open, right-click a direct link and choose Send link to Kestrel. Review the URL before starting. Browser cookies and sessions are not transferred.
+
+## Release checks
+
+The executable supports --self-test for local transfer tests and --smoke for a hidden WebView2 startup check. Results are saved in the profile as self-test.log and smoke.txt. Run checks with this version closed. The build script refuses to replace published releases.
+
+## Controls in 4.0.13
+
+Use Edit connections on a running ranged download with a strong ETag. Add a working adapter before removing the last usable one. Requests already in flight may finish. A probe checks range support, size and ETag before joining. Mobile data charges may apply. Existing queue data is reused without migration.
+
+Expand individual ZIP folders using the arrow or name. Check a folder to select its contents. A mixed checkbox means only some files are selected. Collapsing keeps your choices.
+
+Cancel download stops a queued, running or paused transfer and removes its record. Partial data is kept unless you check the deletion option. Use Save for later to resume another day.
+
+Start with Smart automatic. It uses observed throughput, latency and variability and may idle a slow shared route. Maximum requests up to four workers per adapter. Stability limits concurrency and disables duplicate rescue. Failover uses the first available route. Data saver prefers unlimited routes, then one budgeted route. Custom assigns one to four lanes per selected route. Only selected adapters may rejoin. The monitor polls about every three seconds plus adapter discovery time. A topology change saves and restarts the active transfer with its original limits. A single stream restarts at byte zero.
+
+Auto inspects file signatures. It streams supported tagged ZIP and TAR archives and stages other recognized archives, password jobs, expected SHA-256 jobs and sources without usable ranges or validators. Staging can require space for the archive and all output. Use Advanced for multipart sets. Direct ZIP checks each completed member. Strict integrity requires a strong ETag or a publisher digest. An ETag indicates version consistency and cannot authenticate a publisher. File checkpoints store rolling SHA-256 digests at MiB boundaries, with a flush every 256 MiB for files of at least 1 GB, every 8 MiB for smaller files and on orderly stops. During transfers the writer also saves after 10 seconds at the next completed write. A crash can require fetching up to one interval again.
+
+Payload includes prior attempts. Unique and repeated bytes describe the current attempt. Checked bytes reflect restored verified file data, matched expected hashes or ZIP member checks. Advanced mode reports archive checks separately. The JSON report keeps the most recent 60 speed samples. Range events contain adapter, start offset, requested bytes, read bytes, overlapping bytes, whether this response completed a block, and elapsed seconds.
+
+Optional Windows settings include clipboard review for this session, Explorer integration for .url shortcuts and shutdown after a successful queue. Disable Explorer integration before moving the EXE. Save work before arming shutdown. Cancel via the countdown banner. No automatic profile migration occurs.
+ 
+## Transfer features
+The Windows x64 planner uses C++ for range sizing, per-router worker allocation and fair division of the remaining queue. Python manages network workers, adapter eligibility, retries and integrity. The portable client uses equivalent Python calculations. Direct downloads normally replenish 32 blocks per refill. Each free worker can claim up to 8 MiB. Small transfers start fewer threads. Plain HTTP can drain available socket bytes in native code. HTTPS keeps its existing TLS transports. Windows range downloads from 8 MiB use up to eight concurrent overlapped writes with explicit offsets. All writes must complete before a checkpoint is committed. The portable client uses buffered writes. The new profile starts empty. Keep previous queues and adapter limits in their original version and configure any metered limits before downloading. The rolling SHA-256 repair index still uses 1 MiB boundaries. Building the desktop requires MSVC x64 and the Windows 10 or 11 SDK as well as the existing dependencies.
+
+## Features inherited from 2.4.0
+
+Settings → Manage adapters sets a shared MiB/s rate and calendar allowances per adapter name. Zero is unlimited. Usage is saved about once a second to %LOCALAPPDATA%/Kestrel/4.0.0/allowances.json. Daily and monthly limits count application payload measured on this installation. They exclude other versions, browser traffic, network headers and retransmissions. Allow a safety margin for buffering, resets and abrupt shutdowns. A cap cannot recall data already requested. Rates are paced after reads. A link with insufficient budget may require increasing its limit and resuming. Use separate names for metered adapters.
+
+As range transfers run, Kestrel automatically measures latency, throughput and variation. It reuses estimates on the same adapter and gateway for up to one hour. These samples include any throttling. No extra speed-test traffic is generated. Smart uses the Windows neighbour cache to distinguish routers where possible. Assign a group manually to override detection. Equal names share slots. Wi-Fi and Ethernet on one broadband line typically share its internet capacity.
+
+For tagged range ZIPs choose Extract ZIP directly and Preview. The directory and nearby blocks consume data, sometimes the entire file for small archives. Estimates compare selected output with storing the entire archive plus all extracted files. They exclude filesystem overhead. ZIP selection applies only to direct ZIP mode. A changed size or entity tag cancels a stale selection.
+
+Paste up to 100 direct URLs on separate lines with automatic names. Clipboard review is optional. For Brave, Chrome or Edge load the Browser folder from Settings as an unpacked extension. Enable notifications and click its icon to opt into automatic download prompts. The browser may finish small files first. Approving a handoff pauses the original. Cancel the original in your browser after success. Signed URLs work while valid. For logins tied to cookies, headers or POST requests keep the download in the browser. No session cookies are exported.
+
+The default HTTP/1.1 range pool uses Windows interface pinning. Native HTTPS ranges use libcurl with source IP binding and HTTP/2 or HTTP/3 preference, with fallback. Probing and single streams use the standard transport. Selected native protocol is recorded as transport in job data when negotiated. TCP and QUIC behavior varies with server and network. For strict interface routing use Standard.
+
+BitTorrent uses native C++ libtorrent for a local .torrent or magnet. Use trusted content and one unmetered connection. Peers can see your IP. P2P may upload pieces and use tracker and DHT traffic. Usage counters do not include uploads or all metadata. Capped adapters are rejected at startup. Set the rate before starting. Save a job to retain partial files for rechecking. Keep the source torrent in place. Peer acquisition requires a reachable swarm.
+
+Open Live dashboard under Settings for a private browser session. It exposes job titles and basic pause and resume controls, binds only to loopback and requires a random token. For remote use through your own secure tunnel, forward the displayed port to the same local port on the other machine and use Copy private tunnel link on the dashboard. The browser removes the fragment on load. Close Kestrel to invalidate the session. Never publish the URL or expose the port directly.
+
+The optional portable.py source client requires Python 3.12+. Repeated --bind addresses select IPv4 sources. Routing depends on the OS. The GUI and archive worker remain Windows-specific. Build dependencies for the desktop are in requirements-build.txt and requirements-native.txt. Install the latter into ../../build/deps240 with pip --target. Kestrel is MIT licensed. Bundled components retain their licenses.
+
+## Version 4
+Version 4 shares a profile across 4.0.x patches. Finish saved jobs in their original version. Reapply adapter allowances before downloading on a metered connection. Close earlier versions to free the browser port.
+The speed ceiling is shared by HTTP payloads on the paced read paths. Short bursts, previews, other protocols and browser traffic can exceed this value. Startup is opt-in for this Windows user.
+The browser toolbar controls manual, ask and automatic review. Replace earlier unpacked extensions. Automatic review pauses eligible browser downloads and opens the confirmation form. Resume the browser copy if you dismiss the form or need authentication. Cancel it after success. A size filter excludes unknown sizes when set above zero.
+
+A range request refused with HTTP 403 takes that connection out of the current range pool. Remaining selected connections can carry the full transfer, subject to their budgets. Check mobile allowances. If all are refused, update the link before resuming. Source identity and byte-range validation remain mandatory where applicable.
+
+4.0.13 keeps the shared queue. Pair automatic capture by saving the trusted chrome-extension://ID in %LOCALAPPDATA%/Kestrel/4.0.0/direct-origin.txt. Remove it to restore review. Browser confirmations support multiple adapters, output and strategy. Remember stores browserPlan in the existing preferences. A missing saved network returns to confirmation. Without a saved plan the first adapter and default output apply. Manual sends still open review. Disable browser save prompts for unattended capture.
+The shared queue remains intact. Browser settings store autoStart (off by default) and showDone (on by default). Closing the dashboard hides it to the tray. Use Save and quit to exit. Download later creates a Saved job. Enable startup under General to keep capture ready after sign-in.
+Streaming extraction reserves up to two physical cores for decoding on supported Windows x64 machines. Range workers use the remaining cores. Smart and Max can prefetch 64 MiB per archive. Max favors larger requests on uncapped links. Large ZIP entries use overlapped writes. Unsupported CPU configurations use normal Windows scheduling.

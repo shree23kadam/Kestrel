@@ -1,0 +1,49 @@
+{
+  "manifest_version": 3,
+  "name": "Send to Kestrel",
+  "version": "4.0.13",
+  "description": "Open direct download links in Kestrel and transfer eligible browser downloads.",
+  "permissions": [
+    "contextMenus",
+    "notifications",
+    "storage"
+  ],
+  "optional_permissions": [
+    "downloads"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:49371/*"
+  ],
+  "action": {
+    "default_title": "Kestrel capture settings",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    },
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "send.js"
+  },
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "click.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ]
+}

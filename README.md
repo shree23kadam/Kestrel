@@ -1,8 +1,8 @@
-# Kestrel 4.0.12
+# Kestrel 4.0.13
 
-[Source code](versions/v4.0.12/) | [Build and test](BUILDING.md) | [MIT license](LICENSE) | [Third-party notices](THIRD_PARTY.md)
+[Source code](versions/v4.0.13/) | [Build and test](BUILDING.md) | [MIT license](LICENSE) | [Third-party notices](THIRD_PARTY.md)
 
-[**Windows x64 installer**](https://github.com/shree23kadam/Kestrel/releases/download/v4.0.12/Kestrel-Setup-4.0.12.exe) | [Standalone EXE](https://github.com/shree23kadam/Kestrel/releases/download/v4.0.12/Kestrel-4.0.12.exe) | [Browser extension](https://github.com/shree23kadam/Kestrel/releases/download/v4.0.12/Send-to-Kestrel-4.0.12.zip) | [All releases](https://github.com/shree23kadam/Kestrel/releases) | [Changelog](CHANGELOG.md)
+[**Windows x64 installer**](https://github.com/shree23kadam/Kestrel/releases/download/v4.0.13/Kestrel-Setup-4.0.13.exe) | [Standalone EXE](https://github.com/shree23kadam/Kestrel/releases/download/v4.0.13/Kestrel-4.0.13.exe) | [Browser extension](https://github.com/shree23kadam/Kestrel/releases/download/v4.0.13/Send-to-Kestrel-4.0.13.zip) | [All releases](https://github.com/shree23kadam/Kestrel/releases) | [Changelog](CHANGELOG.md)
 
 Kestrel downloads parts of one file over multiple network adapters and puts the bytes back in order. It can extract supported ZIP and TAR archives as they arrive.
 
@@ -16,11 +16,11 @@ The Windows installer sets up Start menu shortcuts and an optional desktop short
 
 **Upgrading** — Quit the older app first. The 4.0.x series shares a profile. Check mobile limits and load the matching browser extension.
 
-Choose **Kestrel-Setup-4.0.12.exe** for installation or **Kestrel-4.0.12.exe** for standalone use. Both include Python and require Microsoft Edge WebView2 Runtime. The builds are unsigned. Check SHA256SUMS.txt before running. The installer includes the extension files.
+Choose **Kestrel-Setup-4.0.13.exe** for installation or **Kestrel-4.0.13.exe** for standalone use. Both include Python and require Microsoft Edge WebView2 Runtime. The builds are unsigned. Check SHA256SUMS.txt before running. The installer includes the extension files.
 
 ## Send to Kestrel for Brave, Chrome and Edge
 
-1. Open **Browser extension folder** from Kestrel's Start menu shortcuts. For standalone use, extract **Send-to-Kestrel-4.0.12.zip** to a permanent location.
+1. Open **Browser extension folder** from Kestrel's Start menu shortcuts. For standalone use, extract **Send-to-Kestrel-4.0.13.zip** to a permanent location.
 2. Open the browser's Extensions page, enable **Developer mode**, choose **Load unpacked** and select the **Browser** folder containing manifest.json. Keep that folder in place.
 3. Pair the extension with Kestrel. For automatic capture, allow HTTP and HTTPS site access, choose **Kestrel only**, set the minimum to **0** and refresh existing tabs.
 
@@ -61,16 +61,16 @@ Wi-Fi and Ethernet on one router usually share an internet connection. Kestrel g
 In PowerShell, from the download folder, run
 
 ~~~powershell
-Get-FileHash .\Kestrel-Setup-4.0.12.exe -Algorithm SHA256
+Get-FileHash .\Kestrel-Setup-4.0.13.exe -Algorithm SHA256
 ~~~
 
 Compare the full hash with [SHA256SUMS.txt](SHA256SUMS.txt) or the release checksum. A match confirms the file matches the published build.
 
 ## Source and contributions
 
-Kestrel is open source under the [MIT license](LICENSE). Download the [complete 4.0.12 source ZIP](https://github.com/shree23kadam/Kestrel/releases/download/v4.0.12/Kestrel-4.0.12-source.zip) or clone this repository.
+Kestrel is open source under the [MIT license](LICENSE). Download the [complete 4.0.13 source ZIP](https://github.com/shree23kadam/Kestrel/releases/download/v4.0.13/Kestrel-4.0.13-source.zip) or clone this repository.
 
-The [source directory](versions/v4.0.12/) contains the Python downloader and desktop app, HTML interface, [C++ planner and C# extraction worker](versions/v4.0.12/Core/), [browser extension](versions/v4.0.12/Browser/), tests, packaging scripts and Windows installer definition. See the [build guide](BUILDING.md) to compile and run the tests.
+The [source directory](versions/v4.0.13/) contains the Python downloader and desktop app, HTML interface, [C++ planner and C# extraction worker](versions/v4.0.13/Core/), [browser extension](versions/v4.0.13/Browser/), tests, packaging scripts and Windows installer definition. See the [build guide](BUILDING.md) to compile and run the tests.
 
 Pull requests are welcome. Include a regression test for bug fixes and describe the Windows configuration you tested. Keep personal URLs, credentials, download histories and generated builds out of commits. Bundled dependencies retain [their own license terms](THIRD_PARTY.md).
 

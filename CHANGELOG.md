@@ -1,5 +1,9 @@
 # Kestrel release history
 
+## [v4.0.13 - Connections panel and ZIP selection fixes](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.13)
+
+The Connections panel shows HTTP 403 when a server refuses an adapter. Selective ZIP extraction stops parallel reads at the block containing the next unselected file.
+
 ## [v4.0.12 - Direct Brave capture and cleaner ZIP folders](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.12)
 
 Hand eligible archive and installer clicks to Kestrel before Brave starts a download. Direct ZIP extraction uses the server filename or link name. Atlas.2.zip becomes Atlas.2, and an existing folder gets a numbered copy such as Atlas.2 (1).
