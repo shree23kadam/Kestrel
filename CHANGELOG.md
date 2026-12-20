@@ -1,5 +1,9 @@
 # Kestrel release history
 
+## [v4.0.16 - Adaptive range requests and a redesigned dashboard](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.16)
+
+Set a ceiling of up to 32 parallel range requests on eligible files. Kestrel can use multiple adapters for supported Google Drive ZIP downloads, preserves file extensions in download-only mode and uses a new dashboard with live speed and adapter information.
+
 ## [v4.0.15 - Adaptive downloads and parallel ZIP extraction](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.15)
 
 Automatic compares HTTP/1.1, HTTP/2 and HTTP/3 on large HTTPS transfers. Kestrel adjusts worker counts as speeds change, passes completed blocks to the writer earlier and decodes eligible ZIP entries in parallel.
