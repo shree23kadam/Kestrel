@@ -1,8 +1,8 @@
-# Kestrel 4.0.16
+# Kestrel 4.0.17
 
-[Source code](versions/v4.0.16/) | [Build and test](BUILDING.md) | [MIT license](LICENSE) | [Third-party notices](THIRD_PARTY.md)
+[Source code](versions/v4.0.17/) | [Build and test](BUILDING.md) | [MIT license](LICENSE) | [Third-party notices](THIRD_PARTY.md)
 
-[**Windows x64 installer**](https://github.com/shree23kadam/Kestrel/releases/download/v4.0.16/Kestrel-Setup-4.0.16.exe) | [Standalone EXE](https://github.com/shree23kadam/Kestrel/releases/download/v4.0.16/Kestrel-4.0.16.exe) | [Browser extension](https://github.com/shree23kadam/Kestrel/releases/download/v4.0.16/Send-to-Kestrel-4.0.16.zip) | [All releases](https://github.com/shree23kadam/Kestrel/releases) | [Changelog](CHANGELOG.md)
+[**Windows x64 installer**](https://github.com/shree23kadam/Kestrel/releases/download/v4.0.17/Kestrel-Setup-4.0.17.exe) | [Standalone EXE](https://github.com/shree23kadam/Kestrel/releases/download/v4.0.17/Kestrel-4.0.17.exe) | [Browser extension](https://github.com/shree23kadam/Kestrel/releases/download/v4.0.17/Send-to-Kestrel-4.0.17.zip) | [All releases](https://github.com/shree23kadam/Kestrel/releases) | [Changelog](CHANGELOG.md)
 
 Kestrel downloads parts of one file over multiple network adapters and puts the bytes back in order. It can extract supported ZIP and TAR archives as they arrive.
 
@@ -10,9 +10,11 @@ The Windows installer sets up Start menu shortcuts and an optional desktop short
 
 ## Highlights
 
+- **Adaptive Drive downloads.** Measure a continuous stream first and expand to parallel ranges when needed, preserving the downloaded bytes.
+
 - **Adaptive range requests.** Choose a ceiling of up to 32 simultaneous requests for eligible downloads. The redesigned dashboard shows adapter activity and download speed.
 
-- **Automatic transport selection.** Compare HTTP protocols on large HTTPS jobs. See the [download and extraction benchmark](Benchmark-4.0.16.md).
+- **Automatic transport selection.** Compare HTTP protocols on large HTTPS jobs. See the [download and extraction benchmark](Benchmark-4.0.17.md).
 
 - **Choose your networks.** Add or remove adapters during supported file and ZIP transfers. Set speed limits and mobile data allowances.
 - **Save disk space.** Select folders inside a ZIP and extract while downloading. Atlas.2.zip becomes Atlas.2, with numbered copies when needed.
@@ -20,11 +22,11 @@ The Windows installer sets up Start menu shortcuts and an optional desktop short
 
 **Upgrading** — Quit the older app first. The 4.0.x series shares a profile. Check mobile limits and load the matching browser extension.
 
-Choose **Kestrel-Setup-4.0.16.exe** for installation or **Kestrel-4.0.16.exe** for standalone use. Both include Python and require Microsoft Edge WebView2 Runtime. The builds are unsigned. Check SHA256SUMS.txt before running. The installer includes the extension files.
+Choose **Kestrel-Setup-4.0.17.exe** for installation or **Kestrel-4.0.17.exe** for standalone use. Both include Python and require Microsoft Edge WebView2 Runtime. The builds are unsigned. Check SHA256SUMS.txt before running. The installer includes the extension files.
 
 ## Send to Kestrel for Brave, Chrome and Edge
 
-1. Open **Browser extension folder** from Kestrel's Start menu shortcuts. For standalone use, extract **Send-to-Kestrel-4.0.16.zip** to a permanent location.
+1. Open **Browser extension folder** from Kestrel's Start menu shortcuts. For standalone use, extract **Send-to-Kestrel-4.0.17.zip** to a permanent location.
 2. Open the browser's Extensions page, enable **Developer mode**, choose **Load unpacked** and select the **Browser** folder containing manifest.json. Keep that folder in place.
 3. Pair the extension with Kestrel. For automatic capture, allow HTTP and HTTPS site access, choose **Kestrel only**, set the minimum to **0** and refresh existing tabs.
 
@@ -65,16 +67,16 @@ Wi-Fi and Ethernet on one router usually share an internet connection. Kestrel g
 In PowerShell, from the download folder, run
 
 ~~~powershell
-Get-FileHash .\Kestrel-Setup-4.0.16.exe -Algorithm SHA256
+Get-FileHash .\Kestrel-Setup-4.0.17.exe -Algorithm SHA256
 ~~~
 
 Compare the full hash with [SHA256SUMS.txt](SHA256SUMS.txt) or the release checksum. A match confirms the file matches the published build.
 
 ## Source and contributions
 
-Kestrel is open source under the [MIT license](LICENSE). Download the [complete 4.0.16 source ZIP](https://github.com/shree23kadam/Kestrel/releases/download/v4.0.16/Kestrel-4.0.16-source.zip) or clone this repository.
+Kestrel is open source under the [MIT license](LICENSE). Download the [complete 4.0.17 source ZIP](https://github.com/shree23kadam/Kestrel/releases/download/v4.0.17/Kestrel-4.0.17-source.zip) or clone this repository.
 
-The [source directory](versions/v4.0.16/) contains the Python downloader and desktop app, HTML interface, [C++ planner and C# extraction worker](versions/v4.0.16/Core/), [browser extension](versions/v4.0.16/Browser/), tests, packaging scripts and Windows installer definition. See the [build guide](BUILDING.md) to compile and run the tests.
+The [source directory](versions/v4.0.17/) contains the Python downloader and desktop app, HTML interface, [C++ planner and C# extraction worker](versions/v4.0.17/Core/), [browser extension](versions/v4.0.17/Browser/), tests, packaging scripts and Windows installer definition. See the [build guide](BUILDING.md) to compile and run the tests.
 
 Pull requests are welcome. Include a regression test for bug fixes and describe the Windows configuration you tested. Keep personal URLs, credentials, download histories and generated builds out of commits. Bundled dependencies retain [their own license terms](THIRD_PARTY.md).
 

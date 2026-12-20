@@ -1,5 +1,9 @@
 # Kestrel release history
 
+## [v4.0.17 - Adaptive Google Drive streaming](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.17)
+
+Google Drive ZIP downloads now start with a continuous validated response and switch to parallel range requests when measured throughput drops below the threshold. Kestrel retains the downloaded prefix, avoids redundant persistent checkpoints for these date-validated jobs and preserves ZIP integrity validation.
+
 ## [v4.0.16 - Adaptive range requests and a redesigned dashboard](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.16)
 
 Set a ceiling of up to 32 parallel range requests on eligible files. Kestrel can use multiple adapters for supported Google Drive ZIP downloads, preserves file extensions in download-only mode and uses a new dashboard with live speed and adapter information.

@@ -1,0 +1,417 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'unsafe-eval'; img-src data:"><title>Kestrel</title><style>
+*{box-sizing:border-box}body{--bg:#f4f6fc;--paper:#fff;--ink:#182341;--sub:#596785;--line:#dfe4ef;--soft:#eef1fc;--blue:#b33a0b;--cta:#ba390b;--green:#007965;--red:#ae344a;margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 'Segoe UI Variable','Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+body.dark{color-scheme:dark;--bg:#101627;--paper:#192137;--ink:#eef2ff;--sub:#acbad2;--line:#303c55;--soft:#252f4c;--blue:#ffa570;--cta:#c33b09;--red:#ff9bad;--green:#66e0c0}
+button,input,select{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:0}button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;white-space:nowrap;transition:background .16s,box-shadow .16s}button:hover{background:var(--soft)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #799bff;outline-offset:2px}button:disabled{opacity:.56;cursor:default}button.primary{background:var(--cta);color:white;border-color:transparent;box-shadow:0 4px 10px #c33b0925}button.primary:hover{background:#9f310a}button.mini{padding:6px 11px;font-size:13px}.danger{color:var(--red)}svg{vertical-align:middle;flex:none}aside{position:fixed;inset:0 auto 0 0;width:206px;display:flex;flex-direction:column;padding:26px 15px 20px;background:#121c38;color:#b9c6e3;overflow:auto}.brand{display:flex;align-items:center;gap:11px;font-size:22px;color:white;letter-spacing:-.8px;font-weight:650;padding:0 9px 36px}.brand svg{flex:none}
+aside button{color:inherit;border:none;background:none;justify-content:flex-start;padding:12px 14px;gap:13px;width:100%;margin-bottom:4px;font-weight:500}aside button:hover,aside button.on{background:#263458;color:white}aside button.on{background:#304174;box-shadow:inset 3px 0 #91a5ff}aside button i{font-style:normal;margin-left:auto;color:#dce5ff;font-size:12px}aside footer{margin-top:auto;padding-top:30px}aside small{display:block;color:#a0afd1;font-size:12px;border-top:1px solid #31405f;padding:18px 12px 0;margin-top:13px}
+main{margin-left:206px;padding:30px clamp(20px,3.2vw,55px);max-width:1560px}header,.row,.between{display:flex;align-items:center;gap:12px}.between,header{justify-content:space-between}header{margin-bottom:24px}h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:-1px;line-height:1.32}h2{font-size:18px;letter-spacing:-.35px}h3{font-size:15px}p,small,.muted{color:var(--sub)}small{font-size:12.5px}header p{margin-top:5px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:20px 22px;box-shadow:0 3px 9px #28377504}.split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(285px,1fr);gap:16px}.activity{position:relative;overflow:hidden}.big{font-size:34px;letter-spacing:-1.4px;font-weight:650}.big small{letter-spacing:0;font-size:15px;font-weight:500}.graph{height:104px;margin:8px 0 2px;display:block;width:100%}.dot{display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:9px}.device{padding:13px 0;border-bottom:1px solid var(--line)}.device:last-child{border:0;padding-bottom:0}.chip{padding:4px 9px;background:var(--soft);color:var(--blue);font-size:12px;font-weight:600;border-radius:8px;white-space:nowrap}.chip.Complete,.chip.Running{color:var(--green)}.chip.Failed{color:var(--red)}
+.strip{display:flex;gap:18px;flex-wrap:wrap;margin:16px 0 26px;color:var(--sub);font-size:13px}.strip b{color:var(--ink);font-weight:600}.strip span{display:flex;align-items:center;gap:7px}.heading{margin:22px 0 13px}.empty{text-align:center;padding:30px 15px}.empty h2{margin:8px 0}.empty p{max-width:510px;margin:4px 0 10px}.empty button{margin-top:17px}.job{margin-bottom:14px}.job h3,.clip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.grow{flex:1;min-width:0}.track{background:var(--soft);height:7px;margin:9px 0;border-radius:10px;overflow:hidden}.track div{height:100%;background:var(--blue);border-radius:10px}.track.output div{background:#0aa789}.job .meta{font-size:13px;margin-top:15px}.job .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.job .detail{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}.detail .between{font-size:13px;margin-top:8px;flex-wrap:wrap}
+label{font-weight:600;display:block;font-size:13px;margin:14px 0 6px}input,select{width:100%;font-weight:400}input[type=checkbox]{width:17px;height:17px;accent-color:var(--cta);flex:none}input[type=number]{max-width:160px}dialog{color:var(--ink);background:var(--paper);border:none;border-radius:20px;width:min(610px,94vw);padding:25px 28px;max-height:95vh;box-shadow:0 20px 80px #080e2940}dialog::backdrop{background:#0b133a75;backdrop-filter:blur(4px)}form footer{display:flex;justify-content:flex-end;gap:10px;margin-top:23px}form .device{padding:8px 0}form .device label{margin:0}details{margin-top:15px}summary{cursor:pointer;font-weight:600;color:var(--blue)}.settings p{margin:6px 0 14px;max-width:75ch}.settings section{padding-bottom:22px;margin-bottom:20px;border-bottom:1px solid var(--line)}.settings section:last-child{border:0;margin:0;padding:0}#toast{position:fixed;bottom:24px;right:24px;z-index:10;background:#302b50;color:white;padding:13px 18px;border-radius:11px;max-width:480px;box-shadow:0 5px 20px #0002}.wrap{overflow-wrap:anywhere}.iconbtn{padding:8px;border:0;background:none}.warn{color:var(--red);margin:10px 0}.wide{width:100%}[hidden]{display:none!important}
+@media(max-width:1000px){aside{width:172px;padding:20px 9px}aside button{gap:9px;padding:11px 8px}.brand{padding-left:4px}main{margin-left:172px;padding:22px 16px}.panel{padding:16px}.split{grid-template-columns:minmax(0,1fr) minmax(242px,1fr);gap:10px}.strip{gap:10px}header p{font-size:13px}}
+@media(max-width:840px){aside{width:65px}aside span,aside small,aside i{display:none}.brand{padding-left:4px}aside button{justify-content:center}main{margin-left:65px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#zipRows:not(:empty){max-height:min(38vh,340px);overflow:auto;border:1px solid var(--line);border-radius:12px;margin:10px 0;overscroll-behavior:contain}
+#zipRows summary,#zipRows label,#zipRows .zbar{display:flex;align-items:center;gap:8px;padding:6px 9px;margin:0;font-size:13px;cursor:pointer}
+#zipRows summary:hover,#zipRows label:hover{background:var(--soft)}
+#zipRows summary{font-weight:600;list-style:none}
+#zipRows summary:before{content:'▸';color:var(--sub)}
+#zipRows details[open]>summary:before{content:'▾'}
+#zipRows label{font-weight:400;padding-left:24px}
+#zipRows span{overflow-wrap:anywhere;flex:1;min-width:0}
+#zipRows small{white-space:nowrap;color:var(--sub)}
+#zipRows .zbar{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line);flex-wrap:wrap;cursor:auto}
+#zipRows .zbar button{padding:4px 8px;font-size:12px}
+</style><style>
+.spark{width:110px;flex:none}.spark .graph{height:30px;margin:0;width:100%}
+#powerbar:not([hidden]){display:flex;align-items:center;justify-content:space-between;background:var(--soft);padding:12px;border-radius:14px;margin:10px 0}
+.activity{background:linear-gradient(125deg,var(--paper) 50%,var(--soft))}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px 0;font-size:13px;font-variant-numeric:tabular-nums}
+#replace textarea{width:100%;background:var(--paper);color:inherit;border-radius:8px;padding:10px}
+#choices select{width:100px}.job .detail>.between{flex-wrap:wrap}
+body{--bg:#f2f1eb;--paper:#fffef9;--soft:#e9ebe4;--ink:#182421;--sub:#52615d;--line:#cbd0c7;--blue:#006954;--cta:#b63714;--green:#006954}
+body.dark{--bg:#121817;--paper:#1b2220;--soft:#27312e;--ink:#f5f5ee;--sub:#b5c4bd;--line:#39433f;--blue:#77e4b3;--green:#77e4b3;--cta:#bd4119}
+body,body.dark{font-family:"Segoe UI Variable Text","Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+aside{background:#14201e;color:#c5cfc8}
+.brand{gap:8px;padding:6px 0 25px;justify-content:center}
+.wordmark{display:block;width:clamp(90px,10vw,128px)}
+aside button{border-radius:3px;margin:0;min-height:42px}
+aside button:hover,aside button.on{background:#293a35;color:#fff}
+aside button.on{box-shadow:inset 3px 0 #ff774f}
+aside button.on i,aside button i{background:transparent;color:#ffb194;font:13px Consolas}
+aside footer{border-top:1px solid #40504b;padding-top:14px}
+h1{font:650 32px/1.12 "Segoe UI Variable Display","Segoe UI";letter-spacing:-1px}
+header{border-bottom:2px solid var(--ink);padding-bottom:16px}
+button,input,select,textarea,dialog,.panel,.chip,.mini,#powerbar:not([hidden]){border-radius:4px;box-shadow:none}
+button.primary{background:var(--cta);color:white;box-shadow:none;border:none}
+button.primary:hover{background:#982f0d}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.panel{padding:18px;background:var(--paper);border:1px solid var(--line)}
+.split{gap:0;grid-template-columns:1.4fr 1fr}
+.split>.panel{border-radius:0}
+.split>.panel+section{border-left:0}
+.activity{color:#f6faf3;--sub:#b8cbc4;--line:#3e514e;background:#1d302d;border-color:#1d302d}
+.activity .big{font:500 44px/1.25 Consolas,monospace;letter-spacing:-2px}
+.activity .big small{letter-spacing:0;font-size:16px}
+.activity h2,.heading h2,.split h2{font-size:12px;text-transform:uppercase;letter-spacing:1.6px}
+.activity .graph{background:repeating-linear-gradient(0deg,transparent 0 19px,#ffffff14 19px 20px)}
+.activity .graph polyline:first-of-type{stroke:#a3f9ba}
+.activity .graph polygon:first-of-type{fill:#a3f9ba}
+.strip span:last-child{margin-left:auto}
+.heading{border-bottom:1px solid var(--ink);padding-bottom:9px}
+#jobs .job{border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:15px 14px}
+.job h3{font-weight:600;font-size:16px}
+.job .track{height:5px;border-radius:0}
+.job .track div{background:var(--blue);border-radius:0}
+.job .output div{background:#da562f}
+.facts{color:var(--sub);font:12px/1.4 Consolas,monospace}
+#jobs .empty{background:transparent;border:0;border-bottom:1px solid var(--line);padding:28px 4px;text-align:left}
+.empty svg{display:none}
+.empty button{margin:8px 6px 0 0}
+#settings h2:before{display:none}
+@media(max-width:990px){.split>.panel+section{border-left:1px solid var(--line)}}
+#settings .prefpage section{margin-bottom:12px}#settings{display:block;max-width:800px;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:16px;padding:0;border:none;background:none}
+#settings section{margin:0;padding:21px;background:var(--paper);border-radius:4px;border:1px solid var(--line)}
+#settings h2{display:flex;align-items:center;gap:10px}#settings h2:before{content:"";width:5px;height:17px;border-radius:5px;background:linear-gradient(#9077ff,#27c9ad)}
+.presets{margin-top:10px;flex-wrap:wrap;gap:6px}.presets button{font-size:12px;padding:6px 10px}
+.compact .panel,.compact #settings section{padding:12px 15px}.compact .activity .graph{height:52px}.compact .device{padding:6px 0}.compact .empty svg{display:none}
+@media(max-width:990px){.split{grid-template-columns:1fr}.strip span:last-child{display:none}}
+</style></head>
+<body><aside><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 380" width="38" height="38">
+<defs>
+<linearGradient id="wing" x2="1" y2=".2"><stop stop-color="#ff2312"/><stop offset="1" stop-color="#ff550b"/></linearGradient>
+<linearGradient id="beak" x2="1" y2="0"><stop stop-color="#ff4a00"/><stop offset="1" stop-color="#ff9b00"/></linearGradient>
+</defs>
+<path fill="#100f15" d="M148 100L325 135 352 175 215 191Z"/>
+<path fill="url(#wing)" d="M11 56Q360 102 329 165Q250 128 11 56M157 105L40 153 159 146 15 318 234 181 275 177Q239 165 157 105"/>
+<path fill="#fff" d="M243 146L292 163Q268 171 243 146"/>
+<path fill="url(#beak)" d="M151 318Q211 216 275 177L329 165Q380 192 353 251Q352 172 151 318"/>
+</svg><span><img alt="Kestrel" class="wordmark" src="data:image/png;base64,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"></span></div><nav id="nav"></nav><footer><div id="tools"></div><small>Version 4.0.17</small></footer></aside>
+<main><header><div><h1 id="title">Downloads</h1><p id="subtitle"></p></div><button class="primary" id="add" onclick="edit()">＋ New download</button></header>
+<div id="powerbar" hidden><b id="powertext"></b><button onclick="call('power',false)">Cancel shutdown</button></div><div id="warning" class="warn"></div><div id="dashboard"></div><div id="jobs"></div>
+<div id="settings" hidden class="settings panel"><div class="row" style="flex-wrap:wrap;margin-bottom:18px" id="prefnav"><button type=button onclick="prefTab(0)">General</button><button type=button onclick="prefTab(1)">Downloads</button><button type=button onclick="prefTab(2)">Browser</button><button type=button onclick="prefTab(3)">Network</button><button type=button onclick="prefTab(4)">Windows</button></div><div class="prefpage"><section><h2>Startup & appearance</h2><label class=row><input type=checkbox id=startup onchange="startup(this.checked)">Start in the tray when I sign in</label><p>Keep Kestrel ready for browser downloads.</p><button onclick="theme(true)">Switch light / dark</button> <button onclick="density()">Toggle compact view</button></section><section><h2>Parallel downloads</h2><p>How many queued jobs can start together? Paused transfers release a slot. Reducing this limit does not interrupt active transfers.</p><select id="concurrent" style="width:160px" onchange="call('limit',this.value)"></select></section></div><div class="prefpage"><section><h2>Save & unpack</h2><p id=locationText class=wrap></p><button onclick="chooseDefault()">Change folder</button><label for=outputMode>Default for new downloads</label><select id=outputMode onchange="savePrefs({output:this.value})"><option value=file>Save file</option><option value=auto>Detect and unpack archives</option><option value=zip>Extract ZIP directly</option></select></section><section><h2>After downloads</h2><p>Shut down Windows 60 seconds after the current queue succeeds. Save other work first. A failure, saved job or new transfer cancels this request.</p><button onclick="if(confirm('Shut down this PC after successful downloads?'))call('power',true)">Enable for this queue</button></section></div><div class="prefpage"><section><h2>Download windows</h2><label class=row><input type=checkbox id=autoStart onchange="savePrefs({autoStart:this.checked})">Always start browser downloads without asking</label><p>Uses your remembered connections, output and strategy. Turn off to change them in the next popup.</p><label class=row><input type=checkbox id=showDone onchange="savePrefs({showDone:this.checked})">Show a window when downloads finish</label></section><section><h2>Browser extension</h2><button onclick="call('extension')">Open extension folder ↗</button></section></div><div class="prefpage"><section><h2>Download speed</h2><p>Shared HTTP limit in MiB/s across active downloads. Set 0 for unlimited.</p><form class="row" onsubmit="event.preventDefault();savePrefs({cap:Number($('cap').value)})"><input required type=number min=0 max=10000 step=any id=cap aria-label="HTTP limit in MiB/s"><button class=primary>Apply</button></form><div class="row presets"><button onclick="speed(0)">Unlimited</button><button onclick="speed(2)">2 MiB/s</button><button onclick="speed(10)">10 MiB/s</button></div></section><section><h2>Connection profiles</h2><p>Set shared limits across jobs. Group connections that share broadband, or give separate routers distinct names. Empty groups use gateway detection.</p><button onclick="profiles()">Manage adapters</button></section></div><div class="prefpage"><section><h2>Windows integration</h2><p>Review copied HTTP links before downloading. Clipboard monitoring ends when you quit.</p><button id="watch" onclick="call('watch',!state.watch)">Watch clipboard</button><p>Add Review in Kestrel to the right-click menu for Internet shortcuts (.url).</p><button onclick="call('menu',true).then(v=>v&&notify('Shortcut menu installed'))">Add menu</button> <button onclick="call('menu',false).then(v=>v&&notify('Shortcut menu removed'))">Remove menu</button></section><section><h2>Local records</h2><p>Reports and one-second event logs are stored on this PC. Pending URLs are encrypted for your Windows account. Removing a record keeps files by default. You can also delete its output.</p><button onclick="call('reports')">Open reports folder</button></section></div><script>function prefTab(n){document.querySelectorAll('.prefpage').forEach((p,i)=>p.hidden=i!==n);document.querySelectorAll('#prefnav button').forEach((b,i)=>{b.classList.toggle('primary',i===n);b.setAttribute('aria-pressed',i===n)})}prefTab(0)</script>
+<section><h2>Adaptive scheduling</h2><p>Connections marked Shared gateway share a pool of download requests. The faster adapter takes more work while both stay available. A different gateway gets its own pool. You can pause any adapter during a transfer.</p></section><section><h2>Recovery</h2><p>Save a job or close Kestrel to keep verified progress. Resume saved jobs after reopening. Scheduled jobs start while Kestrel is running. Keep it in the tray for unattended transfers.</p></section></div></main>
+<dialog id="profiles"><div class="between"><h2>Connection profiles</h2><button onclick="$('profiles').close()">Done</button></div><p>Zero means unlimited. Daily and monthly counters use local calendar time and payload bytes. Rate and latency are learned from real range transfers.</p><div id="profileRows"></div></dialog>
+<dialog id="modal"><form id="form"><div class="between"><h2 id="formtitle">New download</h2><button type="button" class="iconbtn" onclick="closeDialog()" aria-label="Close">✕</button></div>
+<div id="basic"><label for="url">Source · one URL per line for a batch</label><textarea id="url" rows=2 style="width:100%;background:var(--paper);color:inherit;border-radius:10px;padding:10px" placeholder="https://…" autocomplete="off" oninput="clearPreview()"></textarea>
+<div id="torrentOptions" hidden><button type=button onclick="pickTorrent()">Choose .torrent</button> or paste a magnet link above. P2P shares pieces and exposes your IP to peers. Choose one unmetered adapter.</div>
+<div id="zipOptions" hidden><button type=button onclick="inspectZip()">Preview ZIP and select files</button><p id="estimate"></p><div id="zipRows" ></div></div>
+<div id="protoRow"><label for="ceiling">Request limit · Smart and Maximum speed, 16 MiB and up</label><select id="ceiling"><option>32</option><option>24</option><option>16</option><option>12</option><option>8</option><option>4</option><option>2</option><option>1</option></select><label><input type=checkbox id="offsetWrites"> Write ranges as they arrive · experimental, Maximum speed only</label><label for="proto">Range transport</label><select id="proto"><option value="auto">Automatic · benchmark transports</option><option value="standard">Standard · HTTP/1.1</option><option value="h2">Native · prefer HTTP/2</option><option value="h3">Native · try HTTP/3</option></select><small>Native transport uses source IP binding for HTTPS ranges and permits protocol fallback.</small></div>
+<label for="folder">Save in</label><div class="row"><input id="folder"><button type="button" onclick="browse()">Browse</button></div>
+<div class="row"><div class="grow"><label for="mode">Output</label><select id="mode" onchange="modeChanged()"><option value=file>Save file</option><option value=torrent>BitTorrent · magnet or .torrent</option><option value=auto>Auto · detect archive or save file</option><option value=advanced>Advanced · ZIP / RAR / 7z / multipart</option><option value=zip>Extract ZIP directly · includes Zstandard</option><option value=tar>Extract TAR / TAR.GZ / XZ / BZ2</option></select></div><div class="grow"><label for="name">File or folder name</label><input id="name" placeholder="Automatic"></div></div><small><span id="volumes" hidden>Advanced mode downloads all volumes before extraction. Allow space for both. Use the first volume URL above.<label for="parts">Additional volume URLs in order · one per line</label><textarea id="parts" rows="3" style="width:100%;background:var(--paper);color:inherit" placeholder="https://…/game.part02.rar"></textarea></span>Existing files and folders stay intact. Copies get a number like (1) or (2).</small></div>
+<label for="strategy">Connection strategy</label><select id="strategy" onchange="strategyChanged()"><option value=smart>Smart automatic</option><option value=max>Maximum speed</option><option value=saver>Data saver · prefer unlimited</option><option value=stable>Stability · fewer requests</option><option value=failover>Failover · one link at a time</option><option value=custom>Custom · select workers per link</option></select>
+<div class="between heading"><div class="row"><h3>Connections</h3><button id="rescan" type="button" class="mini" onclick="refreshChoices()">Refresh</button></div><small>Budget in MiB · blank for unlimited</small></div><small role="status" id="scanStatus"></small><div id="choices"></div>
+<small>Budgets count received payload and retries. Includes probe bytes. Carrier overhead and unread buffered data are excluded.</small>
+<details id="advanced"><summary>Speed, schedule and verification</summary>
+<label for="rate">Combined speed limit for this job (MiB/s)</label><input id="rate" type="number" min="0" step="0.1" placeholder="Unlimited">
+<div id="optional"><label><input type=checkbox id="strict"> Strict integrity · require strong ETag or trusted SHA-256</label><div id="passrow"><label for="password">Archive password · memory only</label><input id="password" type=password autocomplete="off"><small>Auto stages archives with passwords or expected hashes. Staging requires space for the archive and its output.</small></div><label for="when">Start at local time</label><input id="when" type="datetime-local">
+<label for="sha">Expected SHA-256 · file or first volume</label><input id="sha" placeholder="64 hexadecimal characters"></div></details>
+<p id="issue" role="alert" class="warn"></p>
+<footer><button type=button onclick="closeDialog()">Cancel</button><button class="primary" id="submit">Start download</button></footer></form></dialog>
+<dialog id="replace"><form id="renew"><h2>Update download</h2><label for="replacement">Replacement URL · leave blank to keep current link</label><textarea id="replacement" rows=4 placeholder="One URL per volume, in order"></textarea><label for="key">Archive password · optional</label><input id="key" type=password autocomplete="off"><p>Resume checks saved data before continuing.</p><footer><button type=button onclick="$('replace').close()">Cancel</button><button class=primary>Save</button></footer></form></dialog>
+<dialog id="lanes"><h2>Edit connections</h2><p>Added networks may use mobile data. Kestrel checks file identity before switching. In-flight requests may finish.</p><div id="laneRows"></div><p id="laneStatus" role="status"></p><footer><button onclick="call('refresh').then(()=>setTimeout(()=>poll().then(()=>editLanes(this.closest('dialog').dataset.job)),900))">Refresh</button><button onclick="$('lanes').close()">Done</button></footer></dialog>
+<dialog id="removal"  aria-labelledby="removeTitle" style="max-width:510px">
+<h2 id="removeTitle">Remove download?</h2>
+<p id="removeName" class="wrap"></p>
+<small>Removing this record clears its logs and resume data.</small>
+<p id="removePath" class="wrap"></p>
+<label class="row"><input type="checkbox" id="deleteFiles"> <span id="deleteText"></span></label>
+<p id="removeNote"></p>
+<p id="removeError" class="danger" role="alert"></p>
+<footer><button id="cancelRemove" autofocus onclick="$('removal').close()">Cancel</button><button id="confirmRemove" class="primary">Remove only</button></footer>
+</dialog>
+<div id="toast" role=status hidden></div>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),colors=['#6875f5','#0aaa91','#dc8d32','#c657ac','#738196'];
+const paths={Downloads:'M12 3v12m-5-5 5 5 5-5M3 16v4h18v-4',Active:'M2 12h5l3-8 4 16 3-8h5',Queue:'M5 4h14v16H5zM9 9h6M9 14h6',History:'M3 10a9 9 0 1 1 2 8M3 4v6h6m3-3v5l3 2',Settings:'M3 7h5m4 0h9M3 17h9m4 0h5M8 4v6h4V4zM12 14v6h4v-6z',Theme:'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z',Tray:'M3 5h18v14H3zM9 15h6',refresh:'M20 10a8 8 0 1 0-2 8m2-14v6h-6',cpu:'M5 5h14v14H5zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',disk:'M3 14h18v6H3zM3 14l3-10h12l3 10M7 17h1',ram:'M2 6h20v11H2zM6 10v3m4-3v3m4-3v3m4-3v3M6 17v3m6-3v3m6-3v3'};
+function icon(n){return '<svg width=19 height=19 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+paths[n]+'"/></svg>'}
+let state={jobs:[],links:[]},view='Downloads',editing=null,busy=false,timer,requestLink='';
+let dark=document.body.classList.contains('dark'),savingTheme=false;
+async function theme(toggle){
+ if(toggle){
+   if(savingTheme)return;
+   savingTheme=true;
+   const saved=await call('defaults',{theme:dark?'light':'dark'});
+   savingTheme=false;
+   if(!saved)return;
+   dark=!dark;
+ }
+ document.body.classList.toggle('dark',dark);
+$('tools').innerHTML=navBtn('Theme',dark?'Light mode':'Dark mode','theme(true)')+navBtn('Tray','Hide to tray',"call('hide')")+navBtn('Settings','Settings',"go('Settings');syncPrefs()")}
+function navBtn(n,label,cmd,num=''){return '<button title="'+label+'" class="'+(view===n?'on':'')+'" onclick="'+cmd+'">'+icon(n)+'<span>'+label+'</span><i>'+num+'</i></button>'}
+function go(n){view=n;theme(false);render();window.scrollTo(0,0)}
+function fmt(n){if(!n)return '0 B';let k=Math.max(0,Math.min(4,Math.floor(Math.log(n)/Math.log(1024))));return (n/1024**k).toFixed(k?2:0)+' '+['B','KiB','MiB','GiB','TiB'][k]}
+const sum=a=>a.reduce((x,y)=>x+y,0),rate=a=>sum((a||[]).slice(-4))/Math.max(1,Math.min(4,a?.length||0)),time=s=>s<60?Math.ceil(s)+'s':s<3600?Math.floor(s/60)+'m '+Math.round(s%60)+'s':Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m';
+function notify(msg){if($('lanes').open){$('laneStatus').textContent=msg;return}if($('removal').open){$('removeError').textContent=msg;return}if($('modal').open){$('issue').textContent=msg;return}$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,4500)}
+async function call(a,p=null){try{let r=await pywebview.api.dispatch(a,p);if(r?.error){notify(r.error);return false}return r}catch(e){notify(String(e));return false}}
+function filtered(n){return state.jobs.filter(j=>n==='Active'?['Running','Paused','Stopping'].includes(j.state):n==='Queue'?['Queued','Saved'].includes(j.state):n==='History'?['Failed','Complete'].includes(j.state):!['Complete','Failed'].includes(j.state))}
+function graph(series){
+ let max=Math.max(1,...series.flat()),svg='<svg class="graph" role="img" aria-label="Payload speed by adapter over 60 samples" viewBox="0 0 600 108" preserveAspectRatio="none">';
+ for(let y of [5,38,71,104])svg+='<path stroke="var(--line)" stroke-dasharray="4 5" d="M0 '+y+'H600"/>';
+ series.forEach((s,k)=>{let pts=Array.from({length:60},(_,i)=>(i*600/59).toFixed(2)+','+(104-97*(s[s.length-60+i]||0)/max)).join(' ');
+ svg+='<polygon fill="'+colors[k%5]+'" opacity=".09" points="0,104 '+pts+' 600,104"/><polyline stroke-width="2.5" stroke="'+colors[k%5]+'" fill="none" points="'+pts+'"/>'});return svg+'</svg>'}
+function shared(n){
+ const gw=state.profiles?.[n]?.group||state.profiles?.[n]?.route||state.links.find(l=>l.name===n)?.gateway;
+ return gw&&state.links.some(l=>l.name!==n&&(state.profiles?.[l.name]?.group||state.profiles?.[l.name]?.route||l.gateway)===gw)?' · Shared gateway':''
+}
+function adapterInfo(n,live){
+ const jobs=live.filter(j=>j.names.includes(n));
+ const denied=jobs.filter(j=>j.stats?.[n]?.denied).length;
+ if(!jobs.length)return live.length?'Not selected':'Idle';
+ if(denied===jobs.length)return '<span class="danger">Server refused · HTTP 403</span>';
+ if(jobs.every(j=>j.state==='Paused'||j.held?.includes(n)||j.stats?.[n]?.denied))return 'Paused';
+ return fmt(sum(jobs.map(j=>j.used[n]||0)))+' active'+(denied?' · '+denied+' refused (403)':'')
+}
+function dashboard(){
+ const live=filtered('Active'),names=[...new Set([...state.links.map(l=>l.name),...live.flatMap(j=>j.names)])],series=names.map(n=>Array.from({length:60},(_,i)=>sum(live.map(j=>j.curves[n]?.at(i-60)||0))));
+ let sys=state.system,combined=sum(series.map(rate));
+ return '<div class="split"><section class="panel activity"><div class="between"><h2>Network speed</h2><small>'+(state.cap?state.cap+' MiB/s limit':'Unlimited')+'</small></div><div class="big">'+fmt(combined).replace(' ',' <small>')+'/s</small></div>'+graph(series)+'<div class="between"><small>60 samples</small><small id="sampleTime">Updated '+new Date().toLocaleTimeString()+'</small></div></section><section class="panel"><div class="between"><h2>Connections</h2><button class="iconbtn" title="Refresh adapters" onclick="call(\'refresh\')">'+icon('refresh')+'</button></div>'+
+ (names.map((n,i)=>'<div class="device"><div class="between"><b class="clip"><span class="dot" style="background:'+colors[i%5]+'"></span>'+esc(n)+'</b><b>'+fmt(rate(series[i]))+'/s</b></div><div class="between"><small>'+esc(state.links.find(l=>l.name===n)?.ip||'Offline')+shared(n)+'</small><small>'+adapterInfo(n,live)+'</small></div></div>').join('')||'<p>Looking for IPv4 connections…</p>')+'</section></div><div class="strip"><span>'+icon('cpu')+' CPU <b>'+(sys.cpu??'–')+'%</b></span><span>'+icon('ram')+' Memory <b>'+(sys.ram??'–')+'%</b></span><span>'+icon('disk')+' Disk write <b>'+fmt(sys.disk)+'/s</b></span><span>System-wide</span></div>'}
+
+function card(j){
+ const active=['Running','Paused'].includes(j.state),network=sum(Object.values(j.used)),eta=j.total&&j.outputRate&&j.state==='Running'?time(Math.max(0,(j.total-j.done)/j.outputRate))+' left':'';
+ const btn=(label,action,n=-1,cl='')=>'<button class="mini '+cl+'" onclick="job(\''+j.id+'\',\''+action+'\','+n+')">'+label+'</button>';
+ function meter(label,v,max,cls=''){return '<div class="between meta"><b>'+label+'</b><span>'+fmt(v)+(max?' / '+fmt(max)+' · '+Math.min(100,v/max*100).toFixed(v<max*.01?3:1)+'%':'')+'</span></div><div class="track '+cls+'"><div style="width:'+(max?Math.min(100,v/max*100):0)+'%"></div></div>'}
+ let actions=active?btn(j.state==='Paused'?'Resume':'Pause','pause')+btn('Save for later','save'):j.state==='Complete'?btn('Open folder','open'):j.state==='Stopping'?(j.message==='Cancelling…'?'Cancelling…':'Saving progress…'):btn(j.state==='Queued'?'Hold':'Resume',j.state==='Queued'?'save':'resume')+btn('Edit limits','edit');
+ if(!active&&!['Complete','Stopping'].includes(j.state))actions+=btn('Update link / password','replace');
+ if(active&&j.editable)actions+=btn('Edit connections','connections');
+ const links=j.names.map((n,i)=>{
+ let s=j.stats[n]||{},u=j.used[n]||0,cap=j.caps[n],warn=cap&&u>=cap*.9,enabled=j.active.includes(n);
+ return '<div class="between"><b>'+esc(n)+'</b><span class="'+(warn?'danger':'muted')+'">'+fmt(u)+(cap?' of '+fmt(cap):'')+(warn?' · Near limit':'')+'</span><span>'+(active?fmt(rate(j.curves[n]||[]))+'/s':'Last 60 samples')+'</span><span class="spark">'+graph([j.curves[n]||[]])+'</span><span class="muted">'+(s.denied?'Server refused · HTTP 403':(s.ms==null?'':s.ms+' ms · ')+(s.workers?s.workers+' workers · '+fmt(s.block):''))+'</span>'+(active&&enabled?btn(j.held.includes(n)?'Resume':'Pause','link',i):'')+'</div>'}).join('');
+ return '<section class="panel job"><div class="between"><div class="grow"><h3 class="clip" title="'+esc(j.label)+'">'+esc(j.label)+'</h3><small>'+esc(j.host)+' · '+esc(j.mode.toUpperCase())+' · '+esc(j.created)+'</small></div><span class="chip '+j.state+'">'+j.state+'</span></div>'+
+ (active||j.state==='Complete'?meter('Received',j.unique||0,j.size)+meter(j.phase==='file'?'Written':'Extracted',j.done,j.total,'output'):'')+
+ '<div class="between"><p class="wrap '+(j.state==='Failed'?'danger':'')+'">'+esc(j.waiting?'Waiting for slot':j.state==='Paused'?'Paused':active&&j.active.length&&j.active.every(n=>j.held.includes(n))?'All adapters paused':j.message)+(j.state==='Queued'&&j.scheduled>Date.now()/1000?' · '+new Date(j.scheduled*1000).toLocaleString():'')+'</p><b>'+eta+'</b></div>'+
+ (active&&j.entry?'<p class="clip" title="'+esc(j.entry)+'">'+esc(j.entry)+'</p>':'')+
+ '<small>'+time(j.seconds)+' active · '+j.retries+' worker errors'+(j.rate?' · '+fmt(j.rate)+'/s cap':'')+(j.rate||j.retries?'':'')+'</small>'+
+ '<div class="facts"><b>'+esc(j.strategy||'smart')+'</b><span>'+fmt(network)+' transferred</span><span>'+fmt(j.duplicates||0)+' repeated this attempt</span><span>'+fmt(j.verified||0)+' checked</span><span>'+esc([j.delivery,j.transport,j.validator,active&&j.live_requests?j.live_requests+' active requests':'',j.first_byte!=null?'First byte '+j.first_byte+' ms':''].filter(Boolean).join(' · '))+'</span>'+(j.free!=null?'<span>Space check · '+fmt(j.required)+' needed / '+fmt(j.free)+' free</span>':'')+'</div>'+
+ (j.range_warning?'<p class="warn">'+esc(j.range_warning)+'</p>':'')+
+ (j.integrity?'<p><small>'+esc(j.integrity)+'</small></p>':'')+
+ (j.hash?'<p class="wrap"><small>SHA-256 '+esc(j.hash)+'</small></p>':'')+
+ '<div class="detail">'+links+'</div><div class="actions">'+actions+btn('Report','report')+(active||j.state==='Queued'?btn('Cancel download','cancel',-1,'danger'):j.state!=='Stopping'?btn('Remove','remove',-1,'danger'):'')+'</div></section>'}
+function askRemove(j,cancel=false){
+ $('removeTitle').textContent=cancel?'Cancel download?':'Remove download?';
+ $('cancelRemove').textContent=cancel?'Go back':'Cancel';
+ const box=$('deleteFiles'),button=$('confirmRemove'),dialog=$('removal'),complete=j.state==='Complete';
+ $('removeName').textContent=j.label;
+ $('removePath').textContent=j.removePath||'';
+ $('removeError').textContent='';
+ $('deleteText').textContent=complete?'Also delete the downloaded file or entire extracted folder':'Also delete partial files';
+ box.checked=false;box.disabled=!j.removePath;
+ box.onchange=()=>{
+   button.textContent=cancel?(box.checked?'Cancel and delete':'Cancel download'):box.checked?'Remove and delete':'Remove only';
+   button.style.background=box.checked?'#bc293c':'';
+   $('removeNote').textContent=box.checked?'Deletes everything at the path above, including files added later. Windows uses the Recycle Bin when available.':complete?'Your files will stay on disk.':'Any partial files stay at this path. They may be incomplete and cannot be resumed after removal.';
+ };
+ box.onchange();
+ dialog.oncancel=e=>{if(button.disabled)e.preventDefault()};
+ button.onclick=async()=>{
+   button.disabled=box.disabled=$('cancelRemove').disabled=true;
+   try{
+     const ok=await call('job',[j.id,cancel?'cancel':'remove',{delete:box.checked,target:j.removePath,state:j.state}]);
+     if(ok){dialog.close();if(cancel){poll();return}state.jobs=state.jobs.filter(x=>x.id!==j.id);render();poll()}
+   }finally{button.disabled=$('cancelRemove').disabled=false;box.disabled=!j.removePath}
+ };
+ dialog.showModal()
+}
+function editLanes(id){
+ const dlg=$('lanes'),j=state.jobs.find(x=>x.id===id);
+ if(!j?.editable){dlg.close();return}
+ dlg.dataset.job=id;
+ const rows=$('laneRows');rows.replaceChildren();
+ for(const name of new Set([...j.names,...state.links.map(l=>l.name)])){
+   const selected=j.names.includes(name),line=document.createElement('div'),button=document.createElement('button'),label=document.createElement('span');
+   line.className='between';line.style.marginTop='12px';
+   label.textContent=name+(j.stats[name]?.denied?' · Server refused (403)':selected?' · Selected':'');
+   button.textContent=selected?'Remove':'Add';
+   button.onclick=async()=>{
+     rows.querySelectorAll('button').forEach(b=>b.disabled=true);
+     $('laneStatus').textContent=selected?'Updating…':'Checking access and file identity…';
+     const ok=await call('job',[id,selected?'detach':'attach',name]);
+     if(ok)$('laneStatus').textContent=name+(selected?' removed':' added');
+     await poll();if(dlg.open)editLanes(id)
+   };
+   line.append(label,button);rows.append(line)
+ }
+ if(!dlg.open){$('laneStatus').textContent='';dlg.showModal()}
+}
+async function job(id,a,i){
+ if(a==='connections'){editLanes(id);return}
+ let j=state.jobs.find(x=>x.id===id);if(!j)return;
+ if(a==='replace'){$('renew').reset();$('renew').dataset.id=id;$('replace').showModal();return}
+ if(a==='edit'){edit(j);return}
+ if(a==='remove'||a==='cancel'){askRemove(j,a==='cancel');return}
+ await call('job',[id,a,j.names[i]??null]);poll()
+}
+$('renew').onsubmit=async e=>{
+ e.preventDefault();if(await call('job',[$('renew').dataset.id,'replace',{url:$('replacement').value,password:$('key').value}])){$('renew').reset();$('replace').close();poll()}
+}
+
+function density(){localStorage.compact=document.body.classList.toggle('compact')?'yes':'no'}
+async function startup(value=null){const r=await call('startup',value);$('startup').checked=!!r.enabled}
+async function savePrefs(p){if(await call('defaults',p)){Object.assign(state,p);notify('Settings saved')}syncPrefs()}
+function speed(cap){savePrefs({cap})}
+function syncPrefs(){$('autoStart').checked=state.autoStart;$('showDone').checked=state.showDone;$('cap').value=state.cap;$('locationText').textContent=state.folder;$('outputMode').value=state.output}
+async function chooseDefault(){let folder=await call('folder');if(folder)savePrefs({folder})}
+function render(){
+ $('watch').textContent=state.watch?'Stop monitoring':'Watch clipboard';
+ $('powerbar').hidden=!state.power;
+ $('powertext').textContent=state.countdown==null?'Shutdown enabled for this queue':'Windows will shut down in '+state.countdown+' seconds';
+ $('nav').innerHTML=['Downloads','Active','Queue','History'].map(n=>navBtn(n,n,"go('"+n+"')",filtered(n).length||'')).join('');
+ $('title').textContent=view;$('subtitle').textContent=({Downloads:'Transfers and connection activity',Active:'Live transfers and paused connections.',Queue:'Scheduled downloads and saved progress.',History:'Completed transfers and errors.',Settings:'Manage Kestrel on this PC.'})[view];
+ $('warning').textContent=state.warning;$('settings').hidden=view!=='Settings';
+ $('dashboard').innerHTML=view==='Downloads'||view==='Active'?dashboard():'';
+ if(view==='Settings'){$('jobs').innerHTML='';return}
+ let rows=filtered(view).reverse();
+ $('jobs').innerHTML=(view==='Downloads'?'<div class="between heading"><h2>Transfers</h2><small>'+rows.length+' in progress or queued</small></div>':'')+(rows.map(card).join('')||'<div class="panel empty"><svg viewBox="0 0 120 76" width=120 height=76 fill="none"><ellipse cx="60" cy="65" rx="47" ry="6" fill="var(--soft)"/><path d="M20 49l11-22h58l11 22v12H20z" fill="var(--soft)" stroke="var(--blue)" stroke-width="2"/><path d="M20 49h25l5 6h20l5-6h25M53 9v26l-7-7m21-19v26l7-7" stroke="var(--blue)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 14h10m-5-5v10m77 0h10m-5-5v10" stroke="#0aab91" stroke-width="2"/></svg><h2>'+({Downloads:'No transfers yet',Queue:'Your queue is clear',Active:'No active transfers',History:'No past transfers'})[view]+'</h2><p>Paste a direct link to save a file or extract an archive as it downloads.</p><button onclick="edit()">Add download</button> <button onclick="go(\'Settings\')">Set up browser capture</button></div>')
+}
+let pollAgain=false;
+async function poll(){
+ if(busy){pollAgain=true;return}busy=true;let timeout;
+ try{
+ let v=await Promise.race([call('snapshot'),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('timeout')),5000)})]);
+ if(!v)throw Error('snapshot');state=JSON.parse(v);
+ if($('modal').open&&!$('rescan').disabled&&state.links.length&&!$('choices').querySelector('.device'))updateChoices(state.links);
+ if(state.pending)requestLink=state.pending;
+ if(!document.querySelector('dialog[open]')&&requestLink){edit();$('modal').dataset.handoff='1';$('url').value=requestLink;requestLink='';$('issue').textContent='Check the address. If you cancel, resume any paused original in your browser.'}
+ if(!document.activeElement?.closest('#jobs,nav'))render();
+ else{let el=document.activeElement,index=[...document.querySelectorAll('#jobs button,nav button')].indexOf(el);render();if(index>=0)document.querySelectorAll('#jobs button,nav button')[index]?.focus({preventScroll:true})}
+ document.body.dataset.ready='yes'
+ }catch(e){$('warning').textContent='Live display delayed. Retrying…';console.error(e)}
+ finally{clearTimeout(timeout);busy=false;if(pollAgain){pollAgain=false;setTimeout(poll,50)}}
+}
+function strategyChanged(){document.querySelectorAll('#choices select').forEach(s=>s.hidden=$('strategy').value!=='custom')}
+let previewData=null;
+function clearPreview(){previewData=null;$('zipRows').replaceChildren();$('estimate').textContent=''}
+async function pickTorrent(){let path=await call('torrent');if(path)$('url').value=path}
+function selection(){return [...$('zipRows').querySelectorAll('input[data-file]:checked')].map(el=>previewData.entries[Number(el.value)])}
+function estimate(){
+ let rows=selection(),output=rows.reduce((t,e)=>t+e[1],0),full=previewData.entries.reduce((t,e)=>t+e[1],0)
+ $('estimate').textContent=rows.length+' files · '+fmt(output)+' output · approx. '+fmt(full+previewData.size-output)+' less disk than saving and unpacking everything · preview read '+fmt(previewData.read)
+}
+async function inspectZip(){
+ clearPreview();let url=$('url').value.trim(),adapter=$('choices').querySelector('input:checked')?.value
+ if(!adapter||!url||url.includes('\n'))return notify('Select one source and an adapter.')
+ $('estimate').textContent='Reading ZIP directory…'
+ let v=await call('preview',[url,adapter]);if(!v||url!==$('url').value.trim()){clearPreview();return}
+ showFiles(v)
+}
+function showFiles(v){
+ previewData=v;
+ const panel=$('zipRows');
+ panel.innerHTML='<div class="zbar"><input type="checkbox" aria-label="Select all files"><b>All files</b><button type="button">Expand all</button><button type="button">Collapse all</button></div>';
+ const root={el:panel,box:panel.querySelector('input'),dirs:new Map(),children:[]},nodes=[root];
+ function add(parent,name,folder,depth){
+   const el=document.createElement(folder?'details':'label'),row=folder?document.createElement('summary'):el;
+   if(folder)el.append(row);
+   row.style.paddingLeft=(Math.min(depth,6)*15+(folder?9:24))+'px';
+   const box=document.createElement('input'),title=document.createElement('span'),info=document.createElement('small');
+   title.textContent=name;box.type='checkbox';box.checked=true;box.setAttribute('aria-label','Select '+name);
+   row.append(box,title,info);parent.el.append(el);
+   const n={el,box,info,dirs:new Map(),children:[]};
+   parent.children.push(n);nodes.push(n);return n
+ }
+ v.entries.forEach(([path,size],index)=>{
+   const parts=path.split(/[\\/]/).filter(Boolean),name=parts.pop()||path;
+   let parent=root;
+   parts.forEach((part,depth)=>{
+     if(!parent.dirs.has(part))parent.dirs.set(part,add(parent,part,true,depth));
+     parent=parent.dirs.get(part)
+   });
+   const n=add(parent,name,false,parts.length);
+   n.box.dataset.file='';n.box.value=index;n.size=size;n.count=1;n.info.textContent=fmt(size)
+ });
+ function refresh(){
+   for(let i=nodes.length-1;i>=0;i--){
+     const n=nodes[i];
+     if(!n.children.length){n.on=Number(n.box.checked);continue}
+     n.count=n.on=n.size=0;
+     for(const c of n.children){n.count+=c.count;n.on+=c.on;n.size+=c.size}
+     n.box.checked=n.on===n.count;n.box.indeterminate=n.on>0&&!n.box.checked;
+     if(n.info)n.info.textContent=n.on+'/'+n.count+' · '+fmt(n.size)
+   }
+   estimate()
+ }
+ for(const n of nodes)n.box.onchange=()=>{
+   if(n.children.length)for(const input of n.el.querySelectorAll('input[data-file]'))input.checked=n.box.checked;
+   refresh()
+ };
+ panel.querySelectorAll('.zbar button').forEach((btn,i)=>btn.onclick=()=>{
+   for(const d of panel.querySelectorAll('details'))d.open=i===0
+ });
+ refresh()
+}
+function profiles(){
+ $('profileRows').innerHTML=state.links.map(({name},i)=>{
+ let p=state.profiles[name]||{}
+ return '<section><h3>'+esc(name)+shared(name)+'</h3><small>Today '+fmt(p.daily)+' · Month '+fmt(p.monthly)+' · '+(p.bps?fmt(p.bps)+'/s per stream · '+Math.round(p.latency*1000)+' ms':'Awaiting samples')+'</small><form onsubmit="saveProfile(event,'+i+')" data-key="'+esc(name)+'">'+['speed','dayLimit','monthLimit','group'].map((k,j)=>'<label>'+['MiB/s','MiB per day','MiB per month','Shared uplink group'][j]+'<input name="'+k+'" '+(j===3?'':'type=number min=0 step=any')+' value="'+esc(p[k]||'')+'"></label>').join('')+'<button>Save profile</button> <small></small></form></section>'
+ }).join('')||'No connected adapters';$('profiles').showModal()
+}
+async function saveProfile(e,i){e.preventDefault();let f=e.target;f.lastElementChild.textContent=await call('profile',[f.dataset.key,Object.fromEntries(new FormData(f))])?'Saved':'Check limits'}
+function modeChanged(){
+ $('zipOptions').hidden=$('mode').value!=='zip';$('torrentOptions').hidden=$('mode').value!=='torrent';$('protoRow').hidden=!$('torrentOptions').hidden;$('passrow').hidden=!['auto','advanced'].includes($('mode').value);$('volumes').hidden=$('mode').value!=='advanced';$('sha').disabled=!['file','advanced','auto'].includes($('mode').value)}
+let drafts=new Map(),scanId=0;
+function scanDone(){
+ $('rescan').disabled=false;
+ $('rescan').innerHTML=icon('refresh')+'Refresh';
+}
+function drawChoices(j){
+ const names=[...new Set([...state.links.map(l=>l.name),...(j?.names||[])])];
+ $('choices').innerHTML=names.map((n,i)=>'<div class="between device"><label class="row grow"><input type=checkbox value="'+esc(n)+'" '+((j?j.names.includes(n):!i&&!drafts.size)?'checked':'')+'>'+esc(n)+shared(n)+'</label><input aria-label="Budget MiB for '+esc(n)+'" type=number min=0 step=1 placeholder="Unlimited" value="'+(j?.caps[n]?j.caps[n]/1048576:'')+'"><select aria-label="Workers">'+[1,2,3,4].map(k=>'<option '+(k===(j?.priority?.[n]||2)?'selected':'')+' value="'+k+'">'+k+' lanes</option>').join('')+'</select></div>').join('')||'<p>No adapters detected. Connect a network, then click Refresh.</p>';
+
+ for(const row of $('choices').querySelectorAll('.device')){
+   const [box,budget]=row.querySelectorAll('input'), saved=drafts.get(box.value);
+   if(saved){box.checked=saved.checked;budget.value=saved.budget;row.querySelector('select').value=saved.lanes}
+ }
+ strategyChanged();
+ if($('choices').querySelector('input:checked')&&$('issue').textContent==='Choose at least one connection.')$('issue').textContent='';
+}
+function updateChoices(links){
+ for(const row of $('choices').querySelectorAll('.device')){
+   const [box,budget]=row.querySelectorAll('input');
+   drafts.set(box.value,{checked:box.checked,budget:budget.value,lanes:row.querySelector('select').value});
+ }
+ state.links=links;
+ drawChoices(editing);
+ $('scanStatus').textContent=links.length?links.length+' available · just refreshed':'';
+}
+async function refreshChoices(){
+ const id=++scanId;
+ $('rescan').disabled=true;
+ $('rescan').textContent='Scanning…';
+ $('scanStatus').textContent='';
+ const result=await call('scan');
+ if(id!==scanId)return;
+ scanDone();
+ if(result&&$('modal').open)updateChoices(result.links);
+}
+function edit(j=null){
+ editing=j;clearPreview();$('form').reset();$('issue').textContent='';$('basic').hidden=$('optional').hidden=!!j;$('advanced').open=!!j;
+ $('formtitle').textContent=j?'Connections and limits':'New download';$('submit').textContent=j?'Save changes':'Start download';
+ if(!j)$('mode').value=state.output; $('folder').value=state.folder;$('rate').value=j?.rate?j.rate/1048576:'';
+ drafts=new Map();scanId++;scanDone();$('scanStatus').textContent='';drawChoices(j);
+ $('offsetWrites').checked=!!j?.offset_writes;$('ceiling').value=j?.ceiling||32;$('strategy').value=j?.strategy||'smart';strategyChanged();modeChanged();$('modal').showModal()
+}
+$('modal').onclose=()=>$('password').value='';
+$('replace').onclose=()=>$('key').value='';
+$('modal').addEventListener('close',()=>{if($('modal').dataset.handoff){delete $('modal').dataset.handoff;call('reviewed')}})
+function closeDialog(){$('modal').close()}
+async function browse(){let p=await call('folder');if(p)$('folder').value=p}
+$('when').onchange=()=>$('submit').textContent=$('when').value?'Schedule download':'Start download';
+$('form').onsubmit=async e=>{
+ e.preventDefault();let d={names:[],priority:{},offset_writes:$('offsetWrites').checked,ceiling:Number($('ceiling').value),strategy:$('strategy').value,caps:{},rate:Math.round(Number($('rate').value)*1048576)};
+ for(let row of $('choices').children){let [box,budget]=row.querySelectorAll('input');if(box?.checked){d.names.push(box.value);d.priority[box.value]=Number(row.querySelector('select').value);d.caps[box.value]=Number(budget.value)*1048576}}
+ if(!d.names.length){notify('Choose at least one connection.');return}
+ if(!editing){
+ d.protocol=$('proto').value;
+ if($('mode').value==='zip'&&previewData){
+ let names=selection().map(e=>e[0]);if(!names.length)return notify('Select at least one file.')
+ d.selection={names,tag:previewData.tag,size:previewData.size}}
+ if($('url').value.trim().includes('\n')&&($('name').value||$('sha').value||$('parts').value||d.selection||$('mode').value==='torrent'))return notify('Use automatic names and no hashes or preview for batches.')
+ }
+ $('submit').disabled=true;
+ let ok=editing?await call('job',[editing.id,'limits',d]):await call('queue',{...d,strict:$('strict').checked,password:$('passrow').hidden?'':$('password').value,parts:$('parts').value,url:$('url').value.trim(),name:$('name').value.trim(),sha:$('sha').disabled?'':$('sha').value.trim(),mode:$('mode').value,scheduled:$('when').value?new Date($('when').value).getTime()/1000:0,folder:$('folder').value});
+ $('submit').disabled=false;
+ if(ok){closeDialog();if(!editing)go('Downloads');poll()}
+};
+for(const e of ['dragover','drop'])document.addEventListener(e,ev=>ev.preventDefault());
+document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='n'&&!$('modal').open){e.preventDefault();edit()}});
+window.addEventListener('pywebviewready',async()=>{theme(false);setInterval(poll,1000);window.addEventListener('focus',poll);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});await poll();syncPrefs();startup();document.body.classList.toggle('compact',localStorage.compact==='yes');$('concurrent').innerHTML=[1,2,3,4,5,6].map(n=>'<option '+(n===state.limit?'selected':'')+'>'+n+'</option>').join('')});
+</script></body></html>
+

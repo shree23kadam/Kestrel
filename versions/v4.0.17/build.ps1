@@ -1,0 +1,41 @@
+$ErrorActionPreference = 'Stop'
+Set-Location -LiteralPath $PSScriptRoot
+$version = '4.0.17'
+$name = "Kestrel-$version"
+$py = (Resolve-Path '../../.build-env/Scripts/python.exe').Path
+$root = (Resolve-Path '../..').Path
+$release = Join-Path $root "releases/v$version"
+if (Test-Path -LiteralPath $release) { throw 'Release exists. Create a new version.' }
+$stage = Join-Path $root ("build/" + $name + "-" + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $stage | Out-Null
+Write-Output $stage
+& "$PSScriptRoot/Core/make.ps1"
+& "$PSScriptRoot/Core/compile.ps1"
+$deps=Join-Path $root "build/deps240"
+$env:PYTHONPATH=$deps
+& $py -m PyInstaller --paths "$deps" --add-binary "$deps/curl_cffi.libs/*.dll:curl_cffi.libs" --collect-all curl_cffi --collect-all certifi --hidden-import _cffi_backend --hidden-import libtorrent --add-binary "$PSScriptRoot/Core/planner.dll:Core" --add-binary "$PSScriptRoot/Core/Worker.exe:Core" --add-data "$PSScriptRoot/Core/License.txt:Core" --name $name --windowed --onefile --noupx --icon "$PSScriptRoot/mark.ico" --add-data "$PSScriptRoot/popup.html:." --add-data "$PSScriptRoot/index.html:." --add-data "$PSScriptRoot/mark.ico:." --add-data "$PSScriptRoot/Browser:Browser" --hidden-import pystray._win32 --hidden-import webview.platforms.edgechromium --hidden-import webview.platforms.winforms --hidden-import clr --collect-all clr_loader --distpath $stage --workpath "$stage/work" --specpath $stage --log-level WARN desktop.py
+if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
+$exe = Join-Path $stage "$name.exe"
+$env:PATH="$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+foreach ($test in @('--self-test','--smoke')) {
+    $start = Get-Date
+    $p = Start-Process -FilePath $exe -ArgumentList $test -WindowStyle Hidden -PassThru -Wait
+    if ($p.ExitCode -ne 0) { throw "Failed $test" }
+    $log = if ($test -eq '--smoke') {'smoke.txt'} else {'self-test.log'}
+    $file = Get-Item "$env:LOCALAPPDATA/Kestrel/$version/$log"
+    if ($file.LastWriteTime -lt $start -or $file.Length -eq 0) { throw "Missing $test output" }
+    Get-Content $file.FullName -Tail 8
+}
+New-Item -ItemType Directory -Path $release | Out-Null
+[IO.File]::Copy($exe,(Join-Path $release "$name.exe"),$false)
+Copy-Item LICENSE,README.md,libtorrent-LICENSE.txt $release
+Copy-Item Core/License.txt "$release/7-Zip-License.txt"
+Copy-Item '../../.build-env/Lib/site-packages/backports_zstd-1.9.0.dist-info/licenses/*.txt' $release
+Get-ChildItem $deps -Directory -Filter '*.dist-info' | ForEach-Object {
+    if (Test-Path "$($_.FullName)/licenses") {Copy-Item "$($_.FullName)/licenses" "$release/$($_.Name)-licenses" -Recurse}
+}
+Get-FileHash "$release/$name.exe"
+
+
+
+
