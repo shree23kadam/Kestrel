@@ -1,0 +1,21 @@
+<!doctype html><meta charset=utf-8><style>
+body{margin:0;width:290px;padding:20px;color:#f3f5ff;background:linear-gradient(155deg,#30285a,#12192c 55%);font:14px/1.5 Segoe UI,sans-serif;color-scheme:dark}
+h2{display:flex;align-items:center;gap:10px;margin:0}label{display:block;margin:14px 0 4px}input,select,button{width:100%;padding:9px;box-sizing:border-box;border:1px solid #454969;background:#191e34;border-radius:9px;font:inherit}button{background:#684ce8;margin-top:14px;font-weight:bold;cursor:pointer}p{font-size:12px;color:#c4c9e3}output{color:#84f3d0}
+@font-face{font-family:"Kestrel Text";src:url("fonts/BarlowSemiCondensed-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Kestrel Text";src:url("fonts/BarlowSemiCondensed-SemiBold.ttf") format("truetype");font-weight:600;font-display:swap}
+
+body{background:#0b1526;color:#eff0ed;font:15px/1.4 "Kestrel Text","Segoe UI",sans-serif}
+h2{font:600 20px/1.35 "Kestrel Text","Segoe UI",sans-serif;border-bottom:1px solid #444b52;padding-bottom:12px}
+input,select,button{border-radius:2px;border:1px solid #43505a;background:#132338;color:inherit}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid #43dbc6;outline-offset:2px}
+button{background:#00766b;color:white;border-color:transparent;font-weight:600}
+button:hover{background:#005950}
+p{font-size:13px;color:#bfc6cd}
+output{color:#81dfad}
+button.primary,form button{background:#f4c362;color:#101e32;border:0}button.primary:hover,form button:hover{background:#ffdb88;color:#101e32}input,button,select{border-radius:7px}
+</style><h2><img width=32 src=icon32.png>Kestrel</h2>
+<form><label for=mode>Download capture</label><select id=mode><option value=off>Manual · right-click links</option><option value=ask>Ask with a notification</option><option value=review>Kestrel only</option></select>
+<label for=min>Minimum size in MiB</label><input type=number id=min required min=0 step=any>
+<p>Use 0 to include unknown sizes.</p><label for=sites>Skip these domains</label><input id=sites placeholder="example.com, files.example.org">
+<p>Kestrel only catches direct links before Brave starts. Other eligible downloads are removed from Brave once accepted. Cookies stay in your browser.</p>
+<button>Save preferences</button></form><output></output><script src=popup.js></script>

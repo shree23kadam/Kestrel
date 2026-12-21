@@ -1,5 +1,15 @@
 # Kestrel release history
 
+## [v4.1.1 - Microsoft Defender protection](https://github.com/shree23kadam/Kestrel/releases/tag/v4.1.1)
+
+
+- Standard scans finished output before Kestrel moves it into place. This is the default.
+- Strict stages and scans complete archives before extraction, then scans the extracted files. Allow disk space for both.
+- Off skips Kestrel’s optional scan. Choose a one-time exclusion on the download form or in browser review. Windows security settings stay under your control.
+- A detection or scan error blocks publication and allows retry. Defender must be available for protected jobs.
+
+The new navy, teal and gold interface uses a new uppercase Pricedown wordmark. Automatic output preserves filenames for ordinary files. Existing 4.0.x queues and preferences carry over. Quit earlier builds before installing. Windows x64 builds are unsigned.
+
 ## [v4.0.17 - Adaptive Google Drive streaming](https://github.com/shree23kadam/Kestrel/releases/tag/v4.0.17)
 
 Google Drive ZIP downloads now start with a continuous validated response and switch to parallel range requests when measured throughput drops below the threshold. Kestrel retains the downloaded prefix, avoids redundant persistent checkpoints for these date-validated jobs and preserves ZIP integrity validation.
