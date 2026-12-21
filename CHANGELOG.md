@@ -1,5 +1,17 @@
 # Kestrel release history
 
+## [v5.0.0 - Security series](https://github.com/shree23kadam/Kestrel/releases/tag/v5.0.0)
+
+### Microsoft Defender protection
+
+- Standard scans finished output before Kestrel moves it into place. This is the default.
+- Strict stages and scans complete archives before extraction, then scans the extracted files. Allow disk space for both.
+- Off skips Kestrel’s optional scan. Choose a one-time exclusion on the download form or in browser review. Windows security settings stay under your control.
+- A detection or scan error blocks publication and allows retry. Defender must be available for protected jobs.
+
+The new navy, teal and gold interface uses a shared outlined wordmark in the desktop app and browser extension. Automatic output preserves filenames for ordinary files. Existing 4.x queues and preferences carry over. Quit earlier builds before installing. Windows x64 builds are unsigned.
+
+
 ## [v4.1.1 - Microsoft Defender protection](https://github.com/shree23kadam/Kestrel/releases/tag/v4.1.1)
 
 
