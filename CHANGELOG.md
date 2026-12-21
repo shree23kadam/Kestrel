@@ -1,5 +1,16 @@
 # Kestrel release history
 
+## [v5.0.1 - Stability fixes](https://github.com/shree23kadam/Kestrel/releases/tag/v5.0.1)
+
+Update both the Windows app and Send to Kestrel. Disable the older extension and refresh existing tabs. The desktop queue stays in the existing profile. A new unpacked extension starts with manual capture.
+
+- Brave waits for a queued job before clearing a paused download. Closing review resumes the browser copy. Direct clicks fall back to Brave if Kestrel is unavailable.
+- Skip lists now recognize full URLs, trailing slashes and ports.
+- Batch entry ignores blank lines, trims duplicates and rolls back on errors. Scan exclusions apply only to individual jobs.
+- Changing a source clears its old scan exclusion and browser filename hint.
+- PDF responses with script filenames receive a PDF extension. TAR.GZ extraction uses the same folder name across modes.
+- Strict ZIP previews include archive space. Plain files report an output scan, and failed checksums no longer leave a pending scan message.
+
 ## [v5.0.0 - Security series](https://github.com/shree23kadam/Kestrel/releases/tag/v5.0.0)
 
 ### Microsoft Defender protection
