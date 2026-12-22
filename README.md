@@ -1,8 +1,8 @@
-# Kestrel 5.0.1
+# Kestrel 5.0.2
 
-[Source code](versions/v5.0.1/) | [Build and test](BUILDING.md) | [MIT license](LICENSE) | [Third-party notices](THIRD_PARTY.md)
+[Source code](versions/v5.0.2/) | [Build and test](BUILDING.md) | [MIT license](LICENSE) | [Third-party notices](THIRD_PARTY.md)
 
-[**Windows x64 installer**](https://github.com/shree23kadam/Kestrel/releases/download/v5.0.1/Kestrel-Setup-5.0.1.exe) | [Standalone EXE](https://github.com/shree23kadam/Kestrel/releases/download/v5.0.1/Kestrel-5.0.1.exe) | [Browser extension](https://github.com/shree23kadam/Kestrel/releases/download/v5.0.1/Send-to-Kestrel-5.0.1.zip) | [All releases](https://github.com/shree23kadam/Kestrel/releases) | [Changelog](CHANGELOG.md)
+[**Windows x64 installer**](https://github.com/shree23kadam/Kestrel/releases/download/v5.0.2/Kestrel-Setup-5.0.2.exe) | [Standalone EXE](https://github.com/shree23kadam/Kestrel/releases/download/v5.0.2/Kestrel-5.0.2.exe) | [Browser extension](https://github.com/shree23kadam/Kestrel/releases/download/v5.0.2/Send-to-Kestrel-5.0.2.zip) | [All releases](https://github.com/shree23kadam/Kestrel/releases) | [Changelog](CHANGELOG.md)
 
 Kestrel downloads parts of one file over multiple network adapters and puts the bytes back in order. It can extract supported ZIP and TAR archives as they arrive.
 
@@ -17,6 +17,10 @@ The Windows installer sets up Start menu shortcuts and an optional desktop short
 
 The new navy, teal and gold interface uses a shared outlined wordmark in the desktop app and browser extension. Automatic output preserves filenames for ordinary files. Existing 4.x queues and preferences carry over. Quit earlier builds before installing. Windows x64 builds are unsigned.
 
+## Updates and connection access
+
+Use Settings > General > Check for updates to install the latest stable release from GitHub after installer verification. Redirects are resolved independently over each selected connection. A server may restrict a signed link to a single IP address; Kestrel continues over authorized connections.
+
 ## Highlights
 
 - **Adaptive Drive downloads.** Measure a continuous stream first and expand to parallel ranges when needed, preserving the downloaded bytes.
@@ -29,13 +33,13 @@ The new navy, teal and gold interface uses a shared outlined wordmark in the des
 - **Save disk space.** Select folders inside a ZIP and extract while downloading. Atlas.2.zip becomes Atlas.2, with numbered copies when needed.
 - **Stay in your browser.** Use compact confirmation and completion windows or start automatically with your saved settings.
 
-**Upgrading** — Quit the older app first. 5.0.1 shares the 4.0.x profile. Check mobile limits and load the matching browser extension.
+**Upgrading** — Quit the older app first. 5.0.2 shares the 4.0.x profile. Check mobile limits and load the matching browser extension.
 
-Choose **Kestrel-Setup-5.0.1.exe** for installation or **Kestrel-5.0.1.exe** for standalone use. Both include Python and require Microsoft Edge WebView2 Runtime. The builds are unsigned. Check SHA256SUMS.txt before running. The installer includes the extension files.
+Choose **Kestrel-Setup-5.0.2.exe** for installation or **Kestrel-5.0.2.exe** for standalone use. Both include Python and require Microsoft Edge WebView2 Runtime. The builds are unsigned. Check SHA256SUMS.txt before running. The installer includes the extension files.
 
 ## Send to Kestrel for Brave, Chrome and Edge
 
-1. Open **Browser extension folder** from Kestrel's Start menu shortcuts. For standalone use, extract **Send-to-Kestrel-5.0.1.zip** to a permanent location.
+1. Open **Browser extension folder** from Kestrel's Start menu shortcuts. For standalone use, extract **Send-to-Kestrel-5.0.2.zip** to a permanent location.
 2. Open the browser's Extensions page, enable **Developer mode**, choose **Load unpacked** and select the **Browser** folder containing manifest.json. Keep that folder in place.
 3. Pair the extension with Kestrel. For automatic capture, allow HTTP and HTTPS site access, choose **Kestrel only**, set the minimum to **0** and refresh existing tabs.
 
@@ -76,16 +80,16 @@ Wi-Fi and Ethernet on one router usually share an internet connection. Kestrel g
 In PowerShell, from the download folder, run
 
 ~~~powershell
-Get-FileHash .\Kestrel-Setup-5.0.1.exe -Algorithm SHA256
+Get-FileHash .\Kestrel-Setup-5.0.2.exe -Algorithm SHA256
 ~~~
 
 Compare the full hash with [SHA256SUMS.txt](SHA256SUMS.txt) or the release checksum. A match confirms the file matches the published build.
 
 ## Source and contributions
 
-Kestrel is open source under the [MIT license](LICENSE). Download the [complete 5.0.1 source ZIP](https://github.com/shree23kadam/Kestrel/releases/download/v5.0.1/Kestrel-5.0.1-source.zip) or clone this repository.
+Kestrel is open source under the [MIT license](LICENSE). Download the [complete 5.0.2 source ZIP](https://github.com/shree23kadam/Kestrel/releases/download/v5.0.2/Kestrel-5.0.2-source.zip) or clone this repository.
 
-The [source directory](versions/v5.0.1/) contains the Python downloader and desktop app, HTML interface, [C++ planner and C# extraction worker](versions/v5.0.1/Core/), [browser extension](versions/v5.0.1/Browser/), tests, packaging scripts and Windows installer definition. See the [build guide](BUILDING.md) to compile and run the tests.
+The [source directory](versions/v5.0.2/) contains the Python downloader and desktop app, HTML interface, [C++ planner and C# extraction worker](versions/v5.0.2/Core/), [browser extension](versions/v5.0.2/Browser/), tests, packaging scripts and Windows installer definition. See the [build guide](BUILDING.md) to compile and run the tests.
 
 Pull requests are welcome. Include a regression test for bug fixes and describe the Windows configuration you tested. Keep personal URLs, credentials, download histories and generated builds out of commits. Bundled dependencies retain [their own license terms](THIRD_PARTY.md).
 

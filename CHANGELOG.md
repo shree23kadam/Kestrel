@@ -1,5 +1,12 @@
 # Kestrel release history
 
+## [v5.0.2 - Connection and update improvements](https://github.com/shree23kadam/Kestrel/releases/tag/v5.0.2)
+
+- Resolve redirect endpoints independently for each network adapter and verify matching strong validators and file sizes before combining redirected ranges.
+- Continue on an authorized adapter when another receives HTTP 403. Explain expired or IP-restricted links clearly and correct stored malformed error messages.
+- Add a Check for updates button in Settings. Verify the GitHub installer SHA-256 and size, save the queue and verify installed startup before removing an older installation.
+- The installer maintains a shared browser extension folder for future upgrades. Reload the unpacked extension after updating.
+
 ## [v5.0.1 - Stability fixes](https://github.com/shree23kadam/Kestrel/releases/tag/v5.0.1)
 
 Update both the Windows app and Send to Kestrel. Disable the older extension and refresh existing tabs. The desktop queue stays in the existing profile. A new unpacked extension starts with manual capture.
