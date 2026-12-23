@@ -12,7 +12,14 @@
 
 ## Installation
 
-GitHub publication precedes installation on this PC. Installed startup, native host and shared extension checks are recorded after installation.
+- Published GitHub v5.6.1 first at commit 16dcf5b3d425d08f4af8214b651a8fd4e83617bf; verified all seven remote asset sizes and SHA-256 digests against local release files.
+- Downloaded the installer from that GitHub release using the updater; installer SHA-256 and size validation passed before installation.
+- Installed 5.6.1 on this PC. Installed executable and shared extension files match the verified release; shared extension remains 5.2.2 with its existing identity.
+- Installed executable WebView2 smoke passed. Real Chromium-to-installed-app handoff passed with exactly one job and the expected filename and 4 MiB output hash above.
+- Native messaging from Chromium, Chrome, Brave and Edge passed, including after removing the older installation.
+- Removed 5.6.0 with its registered uninstaller; only 5.6.1 remains registered. Enabled startup now targets 5.6.1. Original queue and settings remain byte-for-byte unchanged.
+- After publication, all 76 archived executable hashes and the published 5.6.0 executable hash remain unchanged.
+- Live installed Check for updates button interaction could not be confirmed with UI automation in this session. Packaged control smoke, updater tests and actual GitHub installer download/verification passed; the live click remains a manual verification gap.
 
 ## Limits
 

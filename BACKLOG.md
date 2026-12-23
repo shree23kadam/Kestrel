@@ -8,6 +8,8 @@
 - Defensive torrent reconfiguration and atomic failed-job record replacement.
 - Still pending: receipt pruning, authenticated/POST replay, real dual-adapter benchmarks, broader crash/revocation coverage.
 
+See [5.6.1 verification and remaining coverage gaps](VERIFICATION-5.6.1.md).
+
 ## Implemented in 5.6.0
 
 - Move experimental scheduling to Settings, retaining ordinary network selection.
@@ -25,13 +27,10 @@ See [verification and coverage](Report/Kestrel-5.6.0-verification.md).
 
 These items combine the independent review with existing coverage gaps. A report label is not proof of a reproducible bug. No new release is assigned by this list.
 
-- Prioritize ownership after explicit job cancellation/removal: define durable cancellation/tombstone behavior, avoid stale acceptance and avoid breaking lost-acknowledgement recovery. Test removal before/after acceptance, restart and retry. Do not blindly delete receipts.
-- Remove or implement the dead direct-click message path; preserve download attributes and site behavior during fallback.
-- Tighten and test origin validation for review/pending/claim flows while preserving intended manual review and shortcut compatibility. Distinguish opening a review from permission to enqueue automatically.
 - Define receipt retention/garbage collection without losing unresolved ownership or causing duplicate transfers.
-- Exercise permission grant, denial and revocation; show accurate integration status and keep unsupported captures in the browser.
+- Exercise interactive permission grant and revocation (denial is covered); show accurate integration status and keep unsupported captures in the browser.
 - Review fallback for authenticated GET, POST, blob/data and generated downloads; implement request-context replay only where supported, with appropriate permissions and no credentials in ordinary logs/settings.
-- Run real browser-to-installed-app end-to-end tests: accepted/declined/offline handoff, exact job count, cancellation, output filename/hash and cleanup.
+- Expand combined real browser-to-installed-app coverage to decline and offline handoffs. Accepted handoff, exact job count, cancellation, output filename/hash and cleanup passed against installed 5.6.1.
 - Expand recovery tests to real browser restart, app crashes around acceptance, desktop upgrade during handoff, expiration, cancellation races and repeated events.
 - Expand metadata fixtures: redirects, late Content-Disposition names, Unicode, unknown/zero lengths, minimum-size filters and expiring URLs. Measure handoff delay and initial browser bytes separately from desktop throughput.
 - Verify torrent pause-all/resume/stop behavior and adapter changes with real peers. The review's ordinary pause-all crash is not established because checkpoint already waits for adapters.
@@ -40,7 +39,7 @@ These items combine the independent review with existing coverage gaps. A report
 - Audit temporary Windows file locks during output publication, retry recovery and staged-data preservation.
 - Verify recycle/delete failures are reported accurately and user files remain recoverable.
 - Audit completion-action cancellation and revalidation immediately before execution; use mocked power calls for regression testing.
-- Test installation/upgrade/uninstall across browser distributions, preserving extension identity, permissions, preferences, native-host access, startup and the shared queue.
+- Expand installation/upgrade/uninstall coverage across browser distributions. This PC passed 5.6.1 install, older-version uninstall, preserved queue/settings/startup/extension identity and native messaging in Chromium, Chrome, Brave and Edge. Confirm the live installed update-button click manually.
 - Improve labels and recovery messages where experimental behavior or unsupported capture could be misleading; review keyboard/accessibility behavior.
 - Consider Windows code signing for release executables/installers. Builds currently remain unsigned; this is a distribution improvement, not a correctness defect.
 - Correct review classifications and make automated test scripts portable; fix exploratory console-output errors before counting that matrix as passing.
