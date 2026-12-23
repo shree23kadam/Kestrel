@@ -1,5 +1,13 @@
 # Kestrel release history
 
+## [v5.1.0 - Universal extension and stable updates](https://github.com/shree23kadam/Kestrel/releases/tag/v5.1.0)
+
+- Keep the browser extension in a shared folder with its own version and preserve its files during desktop-only upgrades. Older installers in this series must never downgrade a newer extension.
+- Show the connected desktop version in the extension popup, using the stable loopback handoff protocol.
+- Validate stable release versions numerically and support direct updates across patch, minor and major releases with installer integrity verification.
+- Adopt Semantic Versioning for future stable releases.
+- Integrate IPv4 and IPv6 connection routing improvements, HTTP/1.1 fallback after transport refusals and adaptive backoff for HTTP 429 and 503. Servers must authorize each adapter for signed links.
+
 ## [v5.0.2 - Connection and update improvements](https://github.com/shree23kadam/Kestrel/releases/tag/v5.0.2)
 
 - Resolve redirect endpoints independently for each network adapter and verify matching strong validators and file sizes before combining redirected ranges.
