@@ -1,5 +1,13 @@
 # Kestrel release history
 
+## [v5.6.1 - Handoff removal and pairing fixes](https://github.com/shree23kadam/Kestrel/releases/tag/v5.6.1)
+
+- Retain durable removal decisions without losing lost-acknowledgement recovery; recheck ownership before browser cancellation.
+- Validate paired origins, preserve shortcut forwarding and handle missing downloads permission.
+- Remove dormant click interception; defensively handle torrent reconfiguration and thread-start failures.
+- Shared extension 5.2.2; existing profile and extension identity retained.
+
+
 ## [v5.6.0 - Torrent selection and browser ownership](https://github.com/shree23kadam/Kestrel/releases/tag/v5.6.0)
 
 - Select local torrent and magnet files; verify selected completion and clean skipped output.
