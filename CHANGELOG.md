@@ -1,5 +1,21 @@
 # Kestrel release history
 
+## [v5.4.0 - Transfer scheduling and integrity](https://github.com/shree23kadam/Kestrel/releases/tag/v5.4.0)
+
+- Keep the 5.3.0 request ramp and retry behavior by default. Additional Smart scheduling is opt-in.
+- Fix a race that could duplicate data when a slower worker saved part of a range during a retry.
+- Retry brief Windows staging file sharing conflicts.
+- Add optional Smart scheduling for small requests and uneven adapters, a time limit for speed caps and mirror validation.
+- Keep the shared 5.1.0 extension, existing profile and download queue. No migration required.
+
+## [v5.4.0 - Transfer scheduling and integrity](https://github.com/shree23kadam/Kestrel/releases/tag/v5.4.0)
+
+- Keep the 5.3.0 request ramp and retry behavior by default. Additional Smart scheduling is opt-in.
+- Fix a race that could duplicate data when a slower worker saved part of a range during a retry.
+- Retry brief Windows staging file sharing conflicts.
+- Add optional Smart scheduling for small requests and uneven adapters, a time limit for speed caps and mirror validation.
+- Keep the shared 5.1.0 extension, existing profile and download queue. No migration required.
+
 ## [v5.3.0 - Download compatibility](https://github.com/shree23kadam/Kestrel/releases/tag/v5.3.0)
 
 - Simplify New download while keeping network selection and unpack options accessible. Advanced transfer options are collapsible.
