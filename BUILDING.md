@@ -1,6 +1,6 @@
-# Build Kestrel 5.2.0 on Windows x64
+# Build Kestrel 5.3.0 on Windows x64
 
-Start with a clean checkout of the public repository. Use the v5.2.0 tag to build this release.
+Start with a clean checkout of the public repository. Use the v5.3.0 tag to build this release.
 
 ## Prerequisites
 
@@ -15,10 +15,10 @@ Run these commands from the repository root. The native Python packages go into 
 
 ~~~powershell
 py -3.12 -m venv .build-env
-.\.build-env\Scripts\python.exe -m pip install -r versions/v5.2.0/requirements-build.txt
-.\.build-env\Scripts\python.exe -m pip install --target build/deps240 -r versions/v5.2.0/requirements-native.txt
+.\.build-env\Scripts\python.exe -m pip install -r versions/v5.3.0/requirements-build.txt
+.\.build-env\Scripts\python.exe -m pip install --target build/deps240 -r versions/v5.3.0/requirements-native.txt
 $env:PYTHONPATH = (Resolve-Path build/deps240).Path
-Set-Location versions/v5.2.0
+Set-Location versions/v5.3.0
 .\Core\compile.ps1
 .\Core\make.ps1
 ..\..\.build-env\Scripts\python.exe -m unittest discover -v
@@ -30,18 +30,18 @@ Check that both compilers finish successfully and the tests end with **OK**. The
 ..\..\.build-env\Scripts\python.exe desktop.py
 ~~~
 
-The development build uses the same profile as installed Kestrel 5.2.0. Close the installed app before launching the development copy. For isolated testing, use a separate Windows account. Load the Browser directory as an unpacked extension to test the handoff.
+The development build uses the same profile as installed Kestrel 5.3.0. Close the installed app before launching the development copy. For isolated testing, use a separate Windows account. Load the Browser directory as an unpacked extension to test the handoff.
 
 ## Package
 
-Close the app. From versions/v5.2.0 run the following in an interactive Windows session so the WebView2 startup check can run.
+Close the app. From versions/v5.3.0 run the following in an interactive Windows session so the WebView2 startup check can run.
 
 ~~~powershell
 powershell.exe -NoProfile -File .\build.ps1
 ~~~
 
-The build compiles the native components, runs PyInstaller, then runs the packaged tests and startup check. It writes the executable and notices to releases/v5.2.0 under the repository root. It refuses to overwrite an existing release. Use a fresh checkout to repeat the build.
+The build compiles the native components, runs PyInstaller, then runs the packaged tests and startup check. It writes the executable and notices to releases/v5.3.0 under the repository root. It refuses to overwrite an existing release. Use a fresh checkout to repeat the build.
 
-Before distributing a build, copy the repository LICENSE and THIRD_PARTY.md into the release directory alongside the supplied dependency notices. Compile versions/v5.2.0/setup.iss in Inno Setup to package that directory and the browser extension. The installer appears under build/installer520. Include the license and notices when sharing the extension separately.
+Before distributing a build, copy the repository LICENSE and THIRD_PARTY.md into the release directory alongside the supplied dependency notices. Compile versions/v5.3.0/setup.iss in Inno Setup to package that directory and the browser extension. The installer appears under build/installer530. Include the license and notices when sharing the extension separately.
 
 Published checksums cover the original downloads. Locally compiled executables can differ because of tool versions, timestamps and build paths.

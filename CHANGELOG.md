@@ -1,5 +1,17 @@
 # Kestrel release history
 
+## [v5.3.0 - Download compatibility](https://github.com/shree23kadam/Kestrel/releases/tag/v5.3.0)
+
+- Simplify New download while keeping network selection and unpack options accessible. Advanced transfer options are collapsible.
+- Reject HTML error pages disguised as files and preserve intentional web page downloads.
+- Identify Kestrel consistently on both HTTP transports.
+- Stage ZIP and TAR downloads when a server cannot supply the ranges needed for streaming extraction.
+- Decode gzip, deflate and Brotli HTTP bodies on full downloads. Keep archive bytes intact for ordinary compressed files.
+- Fetch dynamic JSON and HTML in one request after probing to avoid mixing different responses.
+- Give clearer guidance for refused links and empty responses. Keep TLS and file consistency checks enabled.
+
+The universal browser extension remains at 5.1.0. Existing shared-folder installations need no reinstall.
+
 ## [v5.2.0 - Bulk history management](https://github.com/shree23kadam/Kestrel/releases/tag/v5.2.0)
 
 - Check for updates directly above the version number in the sidebar on every screen.
