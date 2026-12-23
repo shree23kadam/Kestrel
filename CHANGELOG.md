@@ -1,5 +1,13 @@
 # Kestrel release history
 
+## [v5.6.0 - Torrent selection and browser ownership](https://github.com/shree23kadam/Kestrel/releases/tag/v5.6.0)
+
+- Select local torrent and magnet files; verify selected completion and clean skipped output.
+- Recover durable ownership, retry browser cancellation, support exclusions and one-download bypass.
+- Update the shared extension to 5.2.1 while preserving its identity; detach native launch from messaging pipes.
+- Include unified output controls, compact concurrency, completion actions and experimental scheduling in Settings.
+- Preserve queue and settings; reload the unpacked extension once. See verification for remaining coverage limits.
+
 ## [v5.4.0 - Transfer scheduling and integrity](https://github.com/shree23kadam/Kestrel/releases/tag/v5.4.0)
 
 - Keep the 5.3.0 request ramp and retry behavior by default. Additional Smart scheduling is opt-in.

@@ -1,12 +1,18 @@
-# Kestrel 5.4.0
+# Kestrel 5.6.0
 
-[Source code](versions/v5.4.0/) | [Build and test](BUILDING.md) | [MIT license](LICENSE) | [Third-party notices](THIRD_PARTY.md)
+[Source code](versions/v5.6.0/) | [Build and test](BUILDING.md) | [MIT license](LICENSE) | [Third-party notices](THIRD_PARTY.md)
 
-[**Windows x64 installer**](https://github.com/shree23kadam/Kestrel/releases/download/v5.4.0/Kestrel-Setup-5.4.0.exe) | [Standalone EXE](https://github.com/shree23kadam/Kestrel/releases/download/v5.4.0/Kestrel-5.4.0.exe) | [Browser extension](https://github.com/shree23kadam/Kestrel/releases/download/v5.4.0/Send-to-Kestrel-5.1.0.zip) | [All releases](https://github.com/shree23kadam/Kestrel/releases) | [Changelog](CHANGELOG.md)
+[**Windows x64 installer**](https://github.com/shree23kadam/Kestrel/releases/download/v5.6.0/Kestrel-Setup-5.6.0.exe) | [Standalone EXE](https://github.com/shree23kadam/Kestrel/releases/download/v5.6.0/Kestrel-5.6.0.exe) | [Browser extension](https://github.com/shree23kadam/Kestrel/releases/download/v5.6.0/Send-to-Kestrel-5.2.1.zip) | [All releases](https://github.com/shree23kadam/Kestrel/releases) | [Changelog](CHANGELOG.md)
 
 Kestrel downloads parts of one file over multiple network adapters and puts the bytes back in order. It can extract supported ZIP and TAR archives as they arrive.
 
 The Windows installer sets up Start menu shortcuts and an optional desktop shortcut.
+
+## New in 5.6.0
+
+Select files in local torrents and magnets after metadata arrives, with selected-file progress and skipped-output cleanup. Extension 5.2.1 adds durable ownership recovery, cancellation retry, exclusions and one-download bypass. Native launch detaches the desktop from the messaging pipe.
+
+Torrent multi-interface binding remains experimental; aggregation and the public-torrent benchmark are unverified. Store distribution and authenticated request replay remain pending. See [verification](VERIFICATION-5.6.0.md).
 
 ## Microsoft Defender protection
 
@@ -43,17 +49,17 @@ Select individual History entries or use Select all, then choose Remove selected
 - **Save disk space.** Select folders inside a ZIP and extract while downloading. Atlas.2.zip becomes Atlas.2, with numbered copies when needed.
 - **Stay in your browser.** Use compact confirmation and completion windows or start automatically with your saved settings.
 
-**Upgrading** — Quit the older app first. 5.4.0 shares the 4.0.x profile. Existing shared browser installations require no changes.
+**Upgrading** — Quit the older app first. 5.6.0 shares the 4.0.x profile. Existing shared browser installations keep their identity and preferences; reload the unpacked extension once for 5.2.1.
 
-Choose **Kestrel-Setup-5.4.0.exe** for installation or **Kestrel-5.4.0.exe** for standalone use. Both include Python and require Microsoft Edge WebView2 Runtime. The builds are unsigned. Check SHA256SUMS.txt before running. The installer includes the extension files.
+Choose **Kestrel-Setup-5.6.0.exe** for installation or **Kestrel-5.6.0.exe** for standalone use. Both include Python and require Microsoft Edge WebView2 Runtime. The builds are unsigned. Check SHA256SUMS.txt before running. The installer includes the extension files.
 
 ## Send to Kestrel for Brave, Chrome and Edge
 
-1. Open **Browser extension folder** from Kestrel's Start menu shortcuts. For standalone use, extract **Send-to-Kestrel-5.1.0.zip** to a permanent location.
+1. Open **Browser extension folder** from Kestrel's Start menu shortcuts. For standalone use, extract **Send-to-Kestrel-5.2.1.zip** to a permanent location.
 2. Open the browser's Extensions page, enable **Developer mode**, choose **Load unpacked** and select the **Browser** folder containing manifest.json. Keep that folder in place.
 3. Pair the extension with Kestrel. For automatic capture, allow HTTP and HTTPS site access, choose **Kestrel only**, set the minimum to **0** and refresh existing tabs.
 
-Direct archive and installer clicks can go straight to Kestrel. For server-triggered downloads, Brave may start first. The extension cancels and clears the browser copy once Kestrel accepts it. Remove the extension separately when uninstalling.
+Eligible HTTP/HTTPS downloads pause until the desktop acknowledges durable ownership, then the browser copy is cancelled. Offline or declined handoffs resume browser handling. Cookies, authorization, referrer and POST-body replay are unsupported; use browser handling for these downloads. Remove the extension separately when uninstalling.
 
 Keep the license files with the executable when sharing. Includes unmodified [7-Zip 26.06 by Igor Pavlov](https://github.com/ip7z/7zip/releases/tag/26.06).
 
@@ -90,16 +96,16 @@ Wi-Fi and Ethernet on one router usually share an internet connection. Kestrel g
 In PowerShell, from the download folder, run
 
 ~~~powershell
-Get-FileHash .\Kestrel-Setup-5.4.0.exe -Algorithm SHA256
+Get-FileHash .\Kestrel-Setup-5.6.0.exe -Algorithm SHA256
 ~~~
 
 Compare the full hash with [SHA256SUMS.txt](SHA256SUMS.txt) or the release checksum. A match confirms the file matches the published build.
 
 ## Source and contributions
 
-Kestrel is open source under the [MIT license](LICENSE). Download the [complete 5.4.0 source ZIP](https://github.com/shree23kadam/Kestrel/releases/download/v5.4.0/Kestrel-5.4.0-source.zip) or clone this repository.
+Kestrel is open source under the [MIT license](LICENSE). Download the [complete 5.6.0 source ZIP](https://github.com/shree23kadam/Kestrel/releases/download/v5.6.0/Kestrel-5.6.0-source.zip) or clone this repository.
 
-The [source directory](versions/v5.4.0/) contains the Python downloader and desktop app, HTML interface, [C++ planner and C# extraction worker](versions/v5.4.0/Core/), [browser extension](versions/v5.4.0/Browser/), tests, packaging scripts and Windows installer definition. See the [build guide](BUILDING.md) to compile and run the tests.
+The [source directory](versions/v5.6.0/) contains the Python downloader and desktop app, HTML interface, [C++ planner and C# extraction worker](versions/v5.6.0/Core/), [browser extension](versions/v5.6.0/Browser/), tests, packaging scripts and Windows installer definition. See the [build guide](BUILDING.md) to compile and run the tests.
 
 Pull requests are welcome. Include a regression test for bug fixes and describe the Windows configuration you tested. Keep personal URLs, credentials, download histories and generated builds out of commits. Bundled dependencies retain [their own license terms](THIRD_PARTY.md).
 
