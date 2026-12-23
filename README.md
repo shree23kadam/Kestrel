@@ -1,8 +1,8 @@
-# Kestrel 5.1.0
+# Kestrel 5.2.0
 
-[Source code](versions/v5.1.0/) | [Build and test](BUILDING.md) | [MIT license](LICENSE) | [Third-party notices](THIRD_PARTY.md)
+[Source code](versions/v5.2.0/) | [Build and test](BUILDING.md) | [MIT license](LICENSE) | [Third-party notices](THIRD_PARTY.md)
 
-[**Windows x64 installer**](https://github.com/shree23kadam/Kestrel/releases/download/v5.1.0/Kestrel-Setup-5.1.0.exe) | [Standalone EXE](https://github.com/shree23kadam/Kestrel/releases/download/v5.1.0/Kestrel-5.1.0.exe) | [Browser extension](https://github.com/shree23kadam/Kestrel/releases/download/v5.1.0/Send-to-Kestrel-5.1.0.zip) | [All releases](https://github.com/shree23kadam/Kestrel/releases) | [Changelog](CHANGELOG.md)
+[**Windows x64 installer**](https://github.com/shree23kadam/Kestrel/releases/download/v5.2.0/Kestrel-Setup-5.2.0.exe) | [Standalone EXE](https://github.com/shree23kadam/Kestrel/releases/download/v5.2.0/Kestrel-5.2.0.exe) | [Browser extension](https://github.com/shree23kadam/Kestrel/releases/download/v5.2.0/Send-to-Kestrel-5.1.0.zip) | [All releases](https://github.com/shree23kadam/Kestrel/releases) | [Changelog](CHANGELOG.md)
 
 Kestrel downloads parts of one file over multiple network adapters and puts the bytes back in order. It can extract supported ZIP and TAR archives as they arrive.
 
@@ -25,7 +25,11 @@ See the [release policy](RELEASE_POLICY.md) for Semantic Versioning, direct upgr
 
 ## Updates and connection access
 
-Use Settings > General > Check for updates to install the latest stable release from GitHub after installer verification. Redirects are resolved independently over each selected connection. A server may restrict a signed link to a single IP address; Kestrel continues over authorized connections.
+Use Check for updates above the sidebar version number to install the latest stable release from GitHub after installer verification. Redirects are resolved independently over each selected connection. A server may restrict a signed link to a single IP address; Kestrel continues over authorized connections.
+
+## History management
+
+Select individual History entries or use Select all, then choose Remove selected to remove them together. Existing downloaded files and extracted folders are preserved.
 
 ## Highlights
 
@@ -39,9 +43,9 @@ Use Settings > General > Check for updates to install the latest stable release 
 - **Save disk space.** Select folders inside a ZIP and extract while downloading. Atlas.2.zip becomes Atlas.2, with numbered copies when needed.
 - **Stay in your browser.** Use compact confirmation and completion windows or start automatically with your saved settings.
 
-**Upgrading** — Quit the older app first. 5.1.0 shares the 4.0.x profile. Check mobile limits and load the matching browser extension.
+**Upgrading** — Quit the older app first. 5.2.0 shares the 4.0.x profile. Check mobile limits and load the matching browser extension.
 
-Choose **Kestrel-Setup-5.1.0.exe** for installation or **Kestrel-5.1.0.exe** for standalone use. Both include Python and require Microsoft Edge WebView2 Runtime. The builds are unsigned. Check SHA256SUMS.txt before running. The installer includes the extension files.
+Choose **Kestrel-Setup-5.2.0.exe** for installation or **Kestrel-5.2.0.exe** for standalone use. Both include Python and require Microsoft Edge WebView2 Runtime. The builds are unsigned. Check SHA256SUMS.txt before running. The installer includes the extension files.
 
 ## Send to Kestrel for Brave, Chrome and Edge
 
@@ -86,16 +90,16 @@ Wi-Fi and Ethernet on one router usually share an internet connection. Kestrel g
 In PowerShell, from the download folder, run
 
 ~~~powershell
-Get-FileHash .\Kestrel-Setup-5.1.0.exe -Algorithm SHA256
+Get-FileHash .\Kestrel-Setup-5.2.0.exe -Algorithm SHA256
 ~~~
 
 Compare the full hash with [SHA256SUMS.txt](SHA256SUMS.txt) or the release checksum. A match confirms the file matches the published build.
 
 ## Source and contributions
 
-Kestrel is open source under the [MIT license](LICENSE). Download the [complete 5.1.0 source ZIP](https://github.com/shree23kadam/Kestrel/releases/download/v5.1.0/Kestrel-5.1.0-source.zip) or clone this repository.
+Kestrel is open source under the [MIT license](LICENSE). Download the [complete 5.2.0 source ZIP](https://github.com/shree23kadam/Kestrel/releases/download/v5.2.0/Kestrel-5.2.0-source.zip) or clone this repository.
 
-The [source directory](versions/v5.1.0/) contains the Python downloader and desktop app, HTML interface, [C++ planner and C# extraction worker](versions/v5.1.0/Core/), [browser extension](versions/v5.1.0/Browser/), tests, packaging scripts and Windows installer definition. See the [build guide](BUILDING.md) to compile and run the tests.
+The [source directory](versions/v5.2.0/) contains the Python downloader and desktop app, HTML interface, [C++ planner and C# extraction worker](versions/v5.2.0/Core/), [browser extension](versions/v5.2.0/Browser/), tests, packaging scripts and Windows installer definition. See the [build guide](BUILDING.md) to compile and run the tests.
 
 Pull requests are welcome. Include a regression test for bug fixes and describe the Windows configuration you tested. Keep personal URLs, credentials, download histories and generated builds out of commits. Bundled dependencies retain [their own license terms](THIRD_PARTY.md).
 

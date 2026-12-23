@@ -8,7 +8,7 @@ Kestrel follows Semantic Versioning 2.0.0 from 5.1.0 onward.
 - Reset lower components to zero after a MAJOR or MINOR increment. Compare numeric components and use Git tags of the form vX.Y.Z. Stable Windows release components fit within 0–65535.
 - Use alpha, beta or rc prerelease labels for testing. The stable updater selects only a published stable release.
 
-Every desktop release includes Settings > General > Check for updates. It supports direct upgrades from updater-equipped releases, checks the published installer SHA-256 and size before launching it, preserves the queue and verifies startup before removing the previous installation.
+Every desktop release includes a Check for updates button above the sidebar version number. It supports direct upgrades from updater-equipped releases, checks the published installer SHA-256 and size before launching it, preserves the queue and verifies startup before removing the previous installation.
 
 The shared browser extension uses its own manifest version at %LOCALAPPDATA%\Programs\Kestrel\Browser, with protocol 1 on loopback port 49371. Desktop-only releases leave unchanged extension versions intact; installers preserve a newer extension. Browser permissions and preferences remain with the existing extension identity. Reload unpacked installations when the extension code itself changes.
 

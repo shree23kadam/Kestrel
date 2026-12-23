@@ -1,5 +1,12 @@
 # Kestrel release history
 
+## [v5.2.0 - Bulk history management](https://github.com/shree23kadam/Kestrel/releases/tag/v5.2.0)
+
+- Check for updates directly above the version number in the sidebar on every screen.
+- Select individual completed or failed history entries, or select all. Remove selected records in one action after confirmation, keeping downloaded files and folders.
+- Validate selected records under the manager lock; reject stale selections and leave queued or active downloads intact.
+- Keep the universal extension at version 5.1.0 with identical files across this desktop-only update.
+
 ## [v5.1.0 - Universal extension and stable updates](https://github.com/shree23kadam/Kestrel/releases/tag/v5.1.0)
 
 - Keep the browser extension in a shared folder with its own version and preserve its files during desktop-only upgrades. Older installers in this series must never downgrade a newer extension.

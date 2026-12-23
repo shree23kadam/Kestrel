@@ -1,0 +1,82 @@
+<!doctype html><meta charset=utf-8><style>
+*{box-sizing:border-box}body{margin:20px 24px;color:#182340;background:#f7f9ff;font:14px Segoe UI;--line:#d4daeb;--paper:white;--hint:#526485}body.dark{background:#101626;color:#eef2ff;--line:#394360;--paper:#1b2439;--hint:#b3bfdd;color-scheme:dark}h2{font-size:21px;margin:0 0 3px}small,label{color:var(--hint);font-weight:500}label{display:block;margin:12px 0 5px}input,button,select{font:inherit;padding:8px 11px;background:var(--paper);border:1px solid var(--line);border-radius:9px;color:inherit;min-width:0}input,select{width:100%}input[type=checkbox]{width:auto;accent-color:#6545df;vertical-align:middle}button{cursor:pointer;font-weight:600;white-space:nowrap}button:hover{border-color:#9076ff}.primary{background:#6046db;color:white;border-color:transparent}.row,footer{display:flex;gap:9px}footer{justify-content:end;margin-top:14px}#error{color:#e55247;font-size:13px}small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}b{color:#10ae96}[hidden]{display:none}
+#links{display:flex;flex-wrap:wrap;gap:6px;max-height:94px;overflow:auto}#links label{margin:0;border:1px solid var(--line);border-radius:9px;padding:6px 9px;background:var(--paper);cursor:pointer}#links label:has(:checked){border-color:#9279ff;color:inherit}#links select{width:68px;padding:2px} .row>div{flex:1;min-width:0}#refresh{font-size:12px;padding:3px 9px;margin-left:8px}footer{margin-top:10px}body{margin:16px 20px}label{margin-top:9px}#remember{margin-left:0}
+@font-face{font-family:"Kestrel Text";src:url("data:font/ttf;base64,__KESTREL_TEXT_FONT__") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Kestrel Text";src:url("data:font/ttf;base64,__KESTREL_SEMIBOLD_FONT__") format("truetype");font-weight:600;font-display:swap}
+
+body{--line:#bfc5c7;--paper:#ffffff;--hint:#525b60;--focus:#00766b;background:#eff4f7;color:#202326;font:15px/1.35 "Kestrel Text","Segoe UI",sans-serif}
+body.dark{--line:#3c454d;--paper:#132338;--hint:#b4bec6;--focus:#43dbc6;background:#0b1526;color:#eff0ed}
+h2{font:600 21px/1.35 "Kestrel Text","Segoe UI",sans-serif;letter-spacing:0;border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:8px}
+label,small{font-size:14px}
+input,button,select{border-radius:2px}
+button{font-weight:600}
+button:hover,input:focus-visible,button:focus-visible,select:focus-visible{border-color:var(--focus);outline-offset:2px}
+.primary{background:#00766b;color:white;border-color:#00766b}
+.primary:hover{background:#005950;color:white}
+#links label{border-radius:2px}
+#links label:has(:checked){border-color:var(--focus);box-shadow:inset 3px 0 #17b6a4}
+input[type=checkbox]{accent-color:#00766b}
+button.primary,form button{background:#f4c362;color:#101e32;border:0}button.primary:hover,form button:hover{background:#ffdb88;color:#101e32}input,button,select{border-radius:7px}
+</style>
+<h2 id=heading>New download</h2><small id=site></small>
+<label for=name>File or folder name</label><input id=name placeholder="Automatic">
+<label for=folder>Save in</label><div class=row><input id=folder><button id=browse>Browse</button></div>
+<div id=options><div class=row>
+<div><label for=mode>Output</label><select id=mode><option value=auto>Detect and unpack</option><option value=zip>Extract ZIP directly</option><option value=advanced>Advanced · RAR / 7z / ZIP</option><option value=tar>Extract TAR</option></select></div>
+<div><label for=strategy>Connection strategy</label><select id=strategy><option value=smart>Smart automatic</option><option value=max>Maximum speed</option><option value=saver>Data saver</option><option value=stable>Stability</option><option value=failover>Failover · one at a time</option><option value=custom>Custom lanes</option></select></div></div>
+<label>Connections · select one or more <button id=refresh>Refresh</button></label><div id=links></div>
+<label for=protection>Microsoft Defender protection</label><select id=protection><option value=off>Off</option><option value=standard>Standard · scan final files</option><option value=strict>Strict · scan archive and final files</option></select>
+<label><input type=checkbox id=skipScan> Skip Defender scan for this download</label>
+<label><input id=remember type=checkbox> Always start automatically with my defaults</label></div>
+<label hidden id=again><input id=hide type=checkbox> Don’t show this again</label>
+<div id=error role=alert></div>
+<footer><button id=cancel>Cancel</button><button id=later>Download later</button><button class=primary id=start>Start download</button></footer>
+<script>
+const el=id=>document.getElementById(id);
+window.addEventListener('pywebviewready',async()=>{
+const api=pywebview.api,d=await api.info();
+document.body.className=d.theme;el('site').textContent=d.site;el('name').value=d.name;el('folder').value=d.folder;
+el('protection').value=d.protection||'standard';el('mode').value=d.plan.mode;el('strategy').value=d.plan.strategy;
+const boxes=()=>[...document.querySelectorAll('#links input')];
+function plan(){
+ const picked=boxes().filter(b=>b.checked);
+ return {protection:el('protection').value,skip_scan:el('skipScan').checked,names:picked.map(b=>b.value),priority:Object.fromEntries(picked.map(b=>[b.value,+b.nextElementSibling.value])),mode:el('mode').value,strategy:el('strategy').value}
+}
+function render(names,p){
+ el('links').replaceChildren();
+ for(const n of names){
+  const label=document.createElement('label'),box=document.createElement('input'),lanes=document.createElement('select');
+  box.type='checkbox';box.value=n;box.checked=(p.names||names.slice(0,1)).includes(n);
+  for(let i=1;i<=4;i++)lanes.add(new Option(i+'×',i))
+  lanes.value=p.priority?.[n]||2;lanes.hidden=el('strategy').value!=='custom';lanes.title='Workers for '+n;
+  label.append(box,document.createTextNode(n+' '),lanes);el('links').append(label)
+ }
+ if(!names.length)el('links').textContent='No connections available. Refresh after connecting.'
+}
+render(d.links,d.plan)
+el('refresh').onclick=async()=>render(await api.adapters(),plan())
+el('strategy').onchange=()=>boxes().forEach(b=>b.nextElementSibling.hidden=el('strategy').value!=='custom')
+let edited=false
+el('name').oninput=()=>edited=true
+function suggest(){
+ if(d.done||edited)return
+ el('name').value=''
+ el('name').placeholder=d.name==='Download'?'Automatic':d.name
+}
+el('mode').onchange=suggest
+suggest()
+
+if(d.done){
+ el('heading').innerHTML='<b>✓</b> Download complete';el('name').readOnly=el('folder').readOnly=true;el('options').hidden=el('browse').hidden=true;el('again').hidden=false;
+ el('cancel').textContent='Close';el('later').textContent='Open folder';el('start').textContent='Open';
+}
+el('browse').onclick=async()=>{let v=await api.browse();if(v)el('folder').value=v}
+for(const id of ['cancel','later','start'])el(id).onclick=async()=>{
+ document.querySelectorAll('footer button').forEach(b=>b.disabled=true)
+ let msg=await api.finish(id,el('name').value,el('folder').value,plan(),d.done?el('hide').checked:el('remember').checked)
+ if(msg){el('error').textContent=msg;document.querySelectorAll('footer button').forEach(b=>b.disabled=false)}
+}
+document.onkeydown=e=>{if(e.key==='Escape')el('cancel').click()}
+Object.assign(window,{render,boxes,plan});document.body.dataset.ready='yes'
+})
+</script>
