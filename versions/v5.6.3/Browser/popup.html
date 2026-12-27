@@ -1,0 +1,35 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>
+@font-face{font-family:"Kestrel Text";src:url("fonts/BarlowSemiCondensed-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Kestrel Text";src:url("fonts/BarlowSemiCondensed-SemiBold.ttf") format("truetype");font-weight:600;font-display:swap}
+:root{--bg:#f7f9ff;--paper:#fff;--ink:#182340;--sub:#526485;--line:#d4daeb;--accent:#6046db;--accent-ink:#fff;--err:#c0392b;--ok:#0e7c6b;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#101626;--paper:#1b2439;--ink:#eef2ff;--sub:#b3bfdd;--line:#394360;--accent:#f4c362;--accent-ink:#101e32;--err:#ff8a7a;--ok:#81dfad;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;min-width:290px;max-width:340px;padding:16px 18px;background:var(--bg);color:var(--ink);font:14px/1.45 "Kestrel Text","Segoe UI",sans-serif}
+h2{display:flex;align-items:center;gap:9px;margin:0 0 10px;font:600 19px "Kestrel Text","Segoe UI",sans-serif}
+h2 img[alt=Kestrel]{max-width:125px;height:auto}
+p{margin:4px 0;font-size:12.5px;color:var(--sub);overflow-wrap:anywhere}
+#connection,#permission{padding:7px 9px;background:var(--paper);border:1px solid var(--line);border-radius:8px;font-size:12.5px;color:var(--ink);overflow-wrap:anywhere}
+#permission{margin-top:6px;color:var(--sub)}
+label{display:block;margin:11px 0 4px;color:var(--sub);font-weight:600;font-size:12.5px}
+input,select,button{width:100%;padding:8px 10px;font:inherit;background:var(--paper);border:1px solid var(--line);border-radius:8px;color:var(--ink);min-width:0}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{cursor:pointer;font-weight:600;margin-top:8px}
+button.secondary{background:transparent;color:var(--ink);border-color:var(--line)}
+button.secondary:hover{border-color:var(--accent)}
+form button{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+form button:hover{filter:brightness(1.07)}
+#outcome{margin-top:10px;padding:8px 10px;border-radius:8px;font-size:12.5px;display:none;overflow-wrap:anywhere}
+#outcome:not(:empty){display:block;background:var(--paper);border:1px solid var(--line)}
+#outcome.error{border-color:var(--err);color:var(--err)}
+output{display:block;margin-top:8px;color:var(--err);font-size:12.5px}
+</style><h2><img width=28 src=icon32.png alt=""><img width="125" src="wordmark.svg" alt="Kestrel"></h2>
+<p id=connection role=status>Checking connection…</p><p id=permission></p>
+<form><label for=mode>Download capture</label><select id=mode><option value=off>Browser only</option><option value=ask>Ask first (recommended)</option><option value=review>Capture automatically</option></select>
+<label for=min>Minimum size in MiB</label><input type=number id=min required min=0 step=any>
+<p>Use 0 to include unknown sizes.</p><label for=sites>Skip these domains</label><input id=sites placeholder="example.com, files.example.org">
+<p>Private or signed-in downloads stay in your browser. Cookies stay there.</p>
+<button type=button id=bypass class=secondary>Keep next download in browser</button>
+<p id=outcome role=status aria-live=polite></p>
+<button type=button id=recover class=secondary>Fix stuck handoffs</button>
+<button>Save preferences</button></form><output></output>
+<script src=domains.js></script><script src=popup.js></script>

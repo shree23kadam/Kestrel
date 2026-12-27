@@ -1,12 +1,23 @@
-# Kestrel 5.6.1
+# Kestrel 5.6.3
 
-[Source code](versions/v5.6.1/) | [Build and test](BUILDING.md) | [MIT license](LICENSE) | [Third-party notices](THIRD_PARTY.md)
+[Source code](versions/v5.6.3/) | [Build and test](BUILDING.md) | [MIT license](LICENSE) | [Third-party notices](THIRD_PARTY.md)
 
-[**Windows x64 installer**](https://github.com/shree23kadam/Kestrel/releases/download/v5.6.1/Kestrel-Setup-5.6.1.exe) | [Standalone EXE](https://github.com/shree23kadam/Kestrel/releases/download/v5.6.1/Kestrel-5.6.1.exe) | [Browser extension](https://github.com/shree23kadam/Kestrel/releases/download/v5.6.1/Send-to-Kestrel-5.2.2.zip) | [All releases](https://github.com/shree23kadam/Kestrel/releases) | [Changelog](CHANGELOG.md)
+[**Windows x64 installer**](https://github.com/shree23kadam/Kestrel/releases/download/v5.6.3/Kestrel-Setup-5.6.3.exe) | [Standalone EXE](https://github.com/shree23kadam/Kestrel/releases/download/v5.6.3/Kestrel-5.6.3.exe) | [Browser extension](https://github.com/shree23kadam/Kestrel/releases/download/v5.6.3/Send-to-Kestrel-5.2.3.zip) | [All releases](https://github.com/shree23kadam/Kestrel/releases) | [Changelog](CHANGELOG.md)
 
 Kestrel downloads parts of one file over multiple network adapters and puts the bytes back in order. It can extract supported ZIP and TAR archives as they arrive.
 
 The Windows installer sets up Start menu shortcuts and an optional desktop shortcut.
+
+## New in 5.6.3
+
+- Added explicit output modes: **Auto detect** (extract supported archives, otherwise save file), **Download only** (save the original file as-is), **Advanced archive** (ZIP / 7z / RAR / multipart/password), plus explicit ZIP/TAR extract modes.
+- Fixed ZIP downloads being forced through extraction when you wanted the original file: **Download only** saves the archive/file without unpacking.
+- Fixed 7z/RAR handling: 7z/RAR/multipart/compressed archives are routed to the staged download-then-extract path (7z worker) instead of the ZIP/TAR stream-extract path. (True streaming 7z extraction is not claimed.)
+- Browser extension remains 5.2.3 (unchanged identity/contract).
+
+## New in 5.6.2
+
+Brave/Chromium browser-capture fix: origin gate accepts registered native-host allowed origins (fixes stale direct-origin pairing blocking Brave). Stale handoff self-heal, one-click "Fix stuck handoffs", auto-permission request, and setup_extension.ps1 repair flow. Extension 5.2.3.
 
 ## New in 5.6.1
 

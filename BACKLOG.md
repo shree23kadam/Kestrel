@@ -1,5 +1,15 @@
 # Kestrel backlog
 
+## Implemented in 5.6.2
+
+- Origin gate trusts the registered native messaging host's `allowed_origins` in addition to `direct-origin.txt`; a stale pairing file no longer blocks Brave/Chrome/Edge review, ownership or claim. `autoStart` still requires exact pairing; arbitrary extension origins return 400.
+- Extension self-heals `claiming` handoffs older than 15 minutes, resumes paused browser downloads and clears stale outcome; pending review reports a waiting state rather than a false error.
+- Toolbar popup requests the optional `downloads` permission on open, shows connection/permission/pending-handoff status and offers one-click "Fix stuck handoffs"; light/dark responsive layout verified.
+- `setup_extension.ps1` installs/repairs the shared extension, pairs the origin from the native host manifest and opens Brave's reload page in one command.
+- Regression tests `regression_pause_lock.py` establish that ordinary pause-all waits in `PauseControl.checkpoint()` and normal startup/snapshot/tick share `Manager.lock`; review classifications corrected.
+
+See [5.6.2 verification and remaining coverage gaps](Report/Kestrel-5.6.2-verification.md).
+
 ## Implemented in 5.6.1
 
 - Durable removed-handoff tombstones; repeated ownership/claim returns decline, with browser ownership recheck before cancellation. Lost acknowledgement and persisted-job recovery retained.
@@ -8,7 +18,7 @@
 - Defensive torrent reconfiguration and atomic failed-job record replacement.
 - Still pending: receipt pruning, authenticated/POST replay, real dual-adapter benchmarks, broader crash/revocation coverage.
 
-See [5.6.1 verification and remaining coverage gaps](VERIFICATION-5.6.1.md).
+See [5.6.1 verification and remaining coverage gaps](Report/Kestrel-5.6.1-verification.md).
 
 ## Implemented in 5.6.0
 
@@ -30,7 +40,7 @@ These items combine the independent review with existing coverage gaps. A report
 - Define receipt retention/garbage collection without losing unresolved ownership or causing duplicate transfers.
 - Exercise interactive permission grant and revocation (denial is covered); show accurate integration status and keep unsupported captures in the browser.
 - Review fallback for authenticated GET, POST, blob/data and generated downloads; implement request-context replay only where supported, with appropriate permissions and no credentials in ordinary logs/settings.
-- Expand combined real browser-to-installed-app coverage to decline and offline handoffs. Accepted handoff, exact job count, cancellation, output filename/hash and cleanup passed against installed 5.6.1.
+- Expand combined real browser-to-installed-app coverage to decline and offline handoffs. Accepted handoff, exact job count, cancellation, output filename/hash, stale-handoff self-heal and popup reset passed against the 5.6.2 packaged executable with real Brave and disposable profiles.
 - Expand recovery tests to real browser restart, app crashes around acceptance, desktop upgrade during handoff, expiration, cancellation races and repeated events.
 - Expand metadata fixtures: redirects, late Content-Disposition names, Unicode, unknown/zero lengths, minimum-size filters and expiring URLs. Measure handoff delay and initial browser bytes separately from desktop throughput.
 - Verify torrent pause-all/resume/stop behavior and adapter changes with real peers. The review's ordinary pause-all crash is not established because checkpoint already waits for adapters.
@@ -42,7 +52,7 @@ These items combine the independent review with existing coverage gaps. A report
 - Expand installation/upgrade/uninstall coverage across browser distributions. This PC passed 5.6.1 install, older-version uninstall, preserved queue/settings/startup/extension identity and native messaging in Chromium, Chrome, Brave and Edge. Confirm the live installed update-button click manually.
 - Improve labels and recovery messages where experimental behavior or unsupported capture could be misleading; review keyboard/accessibility behavior.
 - Consider Windows code signing for release executables/installers. Builds currently remain unsigned; this is a distribution improvement, not a correctness defect.
-- Correct review classifications and make automated test scripts portable; fix exploratory console-output errors before counting that matrix as passing.
+- Review classifications have been corrected in `Report/Kestrel-5.6.0-independent-review.md`; make automated test scripts portable and fix exploratory console-output errors before counting that matrix as passing.
 
 The legacy single-instance mutex name is intentional shared compatibility, not a confirmed functional bug. Renaming it is not a priority and could permit conflicting app instances.
 
