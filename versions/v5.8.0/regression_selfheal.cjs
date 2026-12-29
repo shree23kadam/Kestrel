@@ -14,7 +14,7 @@ function harness({pending=false,expired=false,paused=false}={}){
   downloads:{onCreated:event(),search:async()=>[{...d}],pause:async()=>{d.paused=true},resume:async()=>{d.paused=false;resumed++},cancel:async()=>{d.state='interrupted'}}}
  const fetch=async url=>{
   const path=url.split('/').pop()
-  if(path==='status')return {status:200,ok:true,text:async()=>'',json:async()=>({ownership:2})}
+  if(path==='status')return {status:200,ok:true,text:async()=>'',json:async()=>({protocol:1,minProtocol:1,maxProtocol:1,ownership:2})}
   const status=pending?202:404
   return {status,ok:status<300,text:async()=>'a'.repeat(32),json:async()=>({})}
  }

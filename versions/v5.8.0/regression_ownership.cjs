@@ -12,7 +12,7 @@ async function run({lost=false,cancelFails=false,restart=false,decline=false,rem
  const path=url.split('/').pop()
  const body=JSON.parse(opt.body)
  const response=(status,payload)=>({status,ok:status<300,text:async()=>payload,json:async()=>payload})
- if(path==='status')return response(200,{ownership:2})
+ if(path==='status')return response(200,{protocol:1,minProtocol:1,maxProtocol:1,ownership:2})
  if(path==='ownership')return response(deleted?204:owned?201:404,'a'.repeat(32))
  if(path==='claim'){
   claims++;assert.equal(body.filename,'a.zip');assert.equal(body.url,d.finalUrl)

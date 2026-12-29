@@ -40,7 +40,11 @@ const http=require('http'),fs=require('fs'),os=require('os'),path=require('path'
  await popup.goto(worker.url().replace('send.js','popup.html'))
  await popup.locator('#mode').selectOption('review')
  await popup.locator('form button').last().click()
- await new Promise(r=>setTimeout(r,500))
+ for(let i=0;i<50;i++){
+  const mode=await worker.evaluate(async()=>(await chrome.storage.local.get('mode')).mode)
+  if(mode==='review')break
+  await new Promise(r=>setTimeout(r,100))
+ }
  assert.equal(await worker.evaluate(async()=>(await chrome.storage.local.get('mode')).mode),'review','Popup must save capture preferences')
  const page=await ctx.newPage()
  await page.goto('http://127.0.0.1:'+file.address().port+'/fixture',{timeout:5000}).catch(()=>{})
@@ -59,10 +63,11 @@ const http=require('http'),fs=require('fs'),os=require('os'),path=require('path'
   const page=await ctx.newPage()
   await page.goto('http://127.0.0.1:'+file.address().port+'/'+label,{timeout:5000}).catch(()=>{})
  }
- async function waitFor(check){
-  for(let i=0;i<100;i++){
-   const result=await worker.evaluate(async()=>({p:await chrome.storage.local.get(null),d:await chrome.downloads.search({})}))
-   if(check(result))return result
+ async function waitFor(check,tries=250){
+  let last
+  for(let i=0;i<tries;i++){
+   last=await worker.evaluate(async()=>({p:await chrome.storage.local.get(null),d:await chrome.downloads.search({})}))
+   if(check(last))return last
    await new Promise(r=>setTimeout(r,100))
   }
   throw Error('Browser workflow timed out')

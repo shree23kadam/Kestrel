@@ -26,7 +26,8 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms))
   app=spawn(exe,['--startup'],{env:{...process.env,LOCALAPPDATA:root},windowsHide:true,stdio:'ignore'})
   let ready=false
   for(let n=0;n<100;n++){
-   try{const r=await fetch('http://127.0.0.1:49371/status',{method:'POST',headers:{Origin:origin},body:'1'});if(r.ok){assert.equal((await r.json()).appVersion,'5.6.2');ready=true;break}}catch{}
+   const expected=process.env.KESTREL_VERSION||/VERSION\s*=\s*['"]([^'"]+)['"]/.exec(fs.readFileSync(path.join(__dirname,'updater.py'),'utf8'))[1]
+   try{const r=await fetch('http://127.0.0.1:49371/status',{method:'POST',headers:{Origin:origin},body:'1'});if(r.ok){assert.equal((await r.json()).appVersion,expected);ready=true;break}}catch{}
    await delay(300)
   }
   assert(ready,'Desktop did not start')

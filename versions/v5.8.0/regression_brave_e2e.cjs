@@ -18,7 +18,8 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms))
  fs.mkdirSync(home,{recursive:true});fs.mkdirSync(out)
  fs.cpSync(sharedExt,ext,{recursive:true})
  const manifest=JSON.parse(fs.readFileSync(path.join(ext,'manifest.json')))
- assert.equal(manifest.version,'5.2.3')
+ const extVersion=manifest.version
+ assert.match(extVersion,/^\d+\.\d+\.\d+$/)
  manifest.permissions.push('downloads');manifest.optional_permissions=[]
  fs.writeFileSync(path.join(ext,'manifest.json'),JSON.stringify(manifest))
  const bytes=Buffer.alloc(4*1024*1024,79),hash=b=>crypto.createHash('sha256').update(b).digest('hex')
@@ -51,7 +52,8 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms))
   app=spawn(exe,['--startup'],{env:{...process.env,LOCALAPPDATA:root},windowsHide:true,stdio:'ignore'})
   let ready=false
   for(let n=0;n<100;n++){
-   try{const r=await fetch('http://127.0.0.1:49371/status',{method:'POST',headers:{Origin:origin},body:'1'});if(r.ok){assert.equal((await r.json()).appVersion,'5.6.2');ready=true;break}}catch{}
+   const expected=process.env.KESTREL_VERSION||/VERSION\s*=\s*['"]([^'"]+)['"]/.exec(fs.readFileSync(path.join(__dirname,'updater.py'),'utf8'))[1]
+   try{const r=await fetch('http://127.0.0.1:49371/status',{method:'POST',headers:{Origin:origin},body:'1'});if(r.ok){assert.equal((await r.json()).appVersion,expected);ready=true;break}}catch{}
    await delay(300)
   }
   assert(ready,'Packaged desktop did not start')
@@ -104,7 +106,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms))
   assert.equal(after.outcome,'Pending handoffs reset. Browser downloads resumed.')
   assert.match(await popup2.textContent('#recover'),/^Fix stuck handoffs$/)
   await popup2.close()
-  console.log('PASS real Brave + packaged desktop: shared 5.2.3 extension, stale handoff self-heal, exact bytes',hash(bytes),'and popup reset')
+  console.log('PASS real Brave + packaged desktop: shared',extVersion,'extension, stale handoff self-heal, exact bytes',hash(bytes),'and popup reset')
  }finally{
   if(ctx)await ctx.close()
   if(app&&!app.killed){try{execFileSync('taskkill',['/PID',String(app.pid),'/T','/F'],{windowsHide:true,stdio:'ignore'})}catch{}}

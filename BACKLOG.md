@@ -7,6 +7,8 @@
 - Styled update reminder popup: `update.html` and `UpdatePopup` matching `popup.html` with **Update now**, **Remind later** (24 h), **Skip this version** (version-scoped), and **Close**, backed by `%LOCALAPPDATA%\Kestrel\4.0.0\update-reminder.json`, replacing `confirm()` on manual **Check for updates** and unifying extension `Update Kestrel` (`/update`).
 - Browser capture repair: one-click **Install / repair capture** (`repair_browser_capture`) in Settings → Browser, fixed empty-state **Set up browser capture** navigation to `prefTab(2)`, and verified extension popup controls. Extension remains at `5.2.4` (`chrome-extension://hfkdpflagbeleengbepeocphilpoagdp`).
 
+- Test harness reconciliation (test-only, no app/release change): corrected stale `/status` mocks (`protocol: 1`), popup preference wait, and hardcoded version assertions in `regression_ownership.cjs`, `regression_browser.cjs`, `regression_selfheal.cjs`, `regression_chromium.cjs`, `regression_desktop_e2e.cjs` and `regression_brave_e2e.cjs`; full Rule 1 gate now green on the exact published 5.8.0 binary.
+
 See [5.8.0 verification and remaining coverage gaps](Report/Kestrel-5.8.0-verification.md).
 
 ## Implemented in 5.7.0 (universal extension)

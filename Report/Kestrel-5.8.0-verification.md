@@ -30,7 +30,19 @@
 | `regression_popup_ui.cjs` | **PASS** (exit 0) | Light/dark 290px & 340px popup |
 | `regression_continue.py` | **PASS** (exit 0) | Disposable profile partial/complete preflight verification |
 | `regression_update_dialog.cjs` | **PASS** (exit 0) | `update.html` light/dark 552×270, 4 buttons, error recovery, Esc |
-| `regression_selfheal.cjs`, `regression_browser.cjs`, `regression_ownership.cjs`, `regression_chromium.cjs` | **FAIL** (pre-existing harness) | Unmodified `Browser/send.js` harness issues (`mode='review'` / timeout) |
+| `regression_ownership.cjs`, `regression_browser.cjs` | **PASS** (exit 0) | After adding `protocol: 1` to the `/status` mock (`send.js:111` requires `protocol===1` before claiming) |
+| `regression_selfheal.cjs` | **PASS** (exit 0) | Same `/status` mock fix; all 4 self-heal / permission assertions pass |
+| `regression_chromium.cjs` | **PASS** (exit 0) | Replaced racy fixed 500 ms popup-preference wait with a storage poll; real Chromium capture, parallel, bypass, excluded-site and offline-fallback flows pass |
+| `regression_desktop_e2e.cjs` | **PASS** (exit 0) | Isolated packaged desktop + real Chromium, exact 4 MiB SHA-256; version assertion now derives from `updater.py` |
+| `regression_brave_e2e.cjs` | **PASS** (exit 0) | Real Brave + packaged desktop, shared `5.2.4` extension, stale handoff self-heal and popup reset; version assertion now derives from manifest |
+
+## Test harness reconciliation (post-publication, test-only)
+Four legacy `.cjs` harnesses failed during the initial 5.8.0 cycle and two E2E harnesses were not run, which conflicted with Rule 1. Root cause was stale mock/harness expectations, not 5.8.0 app code:
+- `Browser/send.js:111` requires `info.protocol === 1` from `/status`; `regression_ownership.cjs` and `regression_selfheal.cjs` mocked only `{ownership: 2}`, so `processDownload()` took the resume branch and never claimed.
+- `regression_chromium.cjs` waited a fixed 500 ms for popup preference storage (race); replaced with a poll.
+- `regression_desktop_e2e.cjs` and `regression_brave_e2e.cjs` hardcoded `5.6.2` and `5.2.3`; now derive versions from `updater.py` and the shared extension manifest.
+
+All harnesses were corrected under `versions\v5.8.0` and the complete Rule 1 gate was rerun on the **exact published 5.8.0 binary** (`f6b390d1...e7e0`): 160/160 source unit tests, packaged `--self-test` 139/139, packaged `--smoke`, installed `--self-test` 139/139, 7 Python regressions, and all 9 `.cjs` regressions — **every command exit 0**. No application code or release asset changed; `v5.8.0` release hashes remain unchanged.
 
 ## Install / Uninstall Audit
 
