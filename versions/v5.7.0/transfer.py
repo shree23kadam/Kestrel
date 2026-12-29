@@ -161,7 +161,7 @@ def connect(url, link):
     return conn
 
 
-USER_AGENT="Kestrel/5.6.2 (+https://github.com/shree23kadam/Kestrel)"
+USER_AGENT="Kestrel/5.7.0 (+https://github.com/shree23kadam/Kestrel)"
 PAGE_ERROR="The server sent a web page instead of the download. Check sign-in and copy a fresh direct file link."
 def http_error(status):
     reason={204:"The server returned no file.",206:"Invalid partial response. Use a direct file link.",

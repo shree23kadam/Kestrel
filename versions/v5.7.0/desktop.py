@@ -424,7 +424,7 @@ def background():
     def show(*args):
         window.show()
         window.restore()
-    tray=pystray.Icon("Kestrel 5",Image.open(ROOT/"mark.ico"),"Kestrel 5.6.2",
+    tray=pystray.Icon("Kestrel 5",Image.open(ROOT/"mark.ico"),"Kestrel 5.7.0",
                       menu=pystray.Menu(pystray.MenuItem("Open Kestrel",show,default=True),
                                         pystray.MenuItem("Save and quit",quit_app)))
     if not TEST:window.events.closing += hide_main

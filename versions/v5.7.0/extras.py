@@ -8,7 +8,7 @@ MENU=r"Software\Classes\SystemFileAssociations\.url\shell\Kestrel560"
 def explorer(enabled):
     if enabled:
         with winreg.CreateKey(winreg.HKEY_CURRENT_USER,MENU) as key:
-            winreg.SetValue(key,"",winreg.REG_SZ,"Review in Kestrel 5.6.2")
+            winreg.SetValue(key,"",winreg.REG_SZ,"Review in Kestrel 5.7.0")
             winreg.SetValue(key,"command",winreg.REG_SZ,'"'+sys.executable+'" --shortcut "%1"')
     else:
         for suffix in ("\\command",""):
