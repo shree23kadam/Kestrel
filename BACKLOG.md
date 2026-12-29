@@ -1,5 +1,31 @@
 # Kestrel backlog
 
+## Implemented in 5.8.0
+
+- Hot-add-safe connection management: `manager.py::_scan()` classifies adapter diffs (additions never stop active jobs; same-name IP/gateway changes refresh routes; genuine required-link loss debounced across 2 scans / ≥ 6 s; `staged`/`verify`/`extract` phases guarded), `change_link()` adds warm-up grace and a clear message when `control.remote` is unavailable, and `start()` is resume-aware.
+- Preflight "Checking existing data": `VerifyPlan` in `transfer.py` verifies `.kestrel-<id>/output` in 2 MiB chunks before HTTP range requests, salvages valid prefixes and sparse verified islands, skips verified blocks in `write_ranges()`, adds per-entry extraction receipts in `advanced.py`, emits `verify` phase progress for torrents in `native240.py`, and requires explicit per-download consent before adopting matching pre-existing destination files.
+- Styled update reminder popup: `update.html` and `UpdatePopup` matching `popup.html` with **Update now**, **Remind later** (24 h), **Skip this version** (version-scoped), and **Close**, backed by `%LOCALAPPDATA%\Kestrel\4.0.0\update-reminder.json`, replacing `confirm()` on manual **Check for updates** and unifying extension `Update Kestrel` (`/update`).
+- Browser capture repair: one-click **Install / repair capture** (`repair_browser_capture`) in Settings → Browser, fixed empty-state **Set up browser capture** navigation to `prefTab(2)`, and verified extension popup controls. Extension remains at `5.2.4` (`chrome-extension://hfkdpflagbeleengbepeocphilpoagdp`).
+
+See [5.8.0 verification and remaining coverage gaps](Report/Kestrel-5.8.0-verification.md).
+
+## Implemented in 5.7.0 (universal extension)
+
+- Universal-extension batch: shared extension folder keeps a fixed identity (`hfkdpflagbeleengbepeocphilpoagdp`), native host `com.kestrel.launcher` registered for Chrome/Edge/Brave, loopback protocol `127.0.0.1:49371`, and the active desktop exe resolved through `HKCU\\Software\\Kestrel\\Launcher` so the extension needs no per-release update.
+- `Launcher.cs` self-heals: if the registered exe path/hash is stale or missing, it auto-discovers the newest valid SemVer desktop exe under `Programs/Kestrel`, verifies its SHA-256, re-registers, then launches. Strict origin check, message-size limit and command allowlist are preserved.
+- `desktop.py` self-registers the running exe on startup when the registry does not match, so standalone installs and updaters can never leave the bridge pointed at a removed version.
+- `desktop.py` derives the trusted shared-extension origin from the fixed shared Browser path (same SHA-256-of-Unicode-path algorithm) instead of relying solely on `direct-origin.txt`, so automatic capture no longer breaks on a stale pairing file. Arbitrary origins remain rejected; `direct-origin.txt` is retained as a legacy override.
+- `desktop.py /status` negotiates protocol range and reports `updateAvailable`/`latestVersion` (cached, non-blocking, using the existing verified updater; no silent install).
+- `popup.js` shows "Connected to Kestrel X.Y.Z" plus "Update available (Y)" with a button that triggers the desktop's verified update popup (`/update`, falling back to launcher/GitHub releases if desktop is unreachable).
+- `send.js` falls back to a browser download with a clear message when the desktop protocol is unsupported, instead of leaving a paused handoff stuck.
+- `setup_extension.ps1` repairs/opens the extension page in Brave, Chrome and Edge in one command.
+- Browser manifest bumped `5.2.3` → `5.2.4`; unpacked users reload once, then no per-release reload is required. Extension bytes are preserved across desktop updates when unchanged.
+- Added `regression_universal.py` locking the universal contract and no-downgrade invariants.
+
+## Pending (Phase D, store onboarding)
+
+- Signed Chrome Web Store listing with a stable store ID; external-extension install registry entries for Chrome/Edge/Brave pointing at the store ID; store IDs added to `allowed_origins`. Requires store account, signing and review; not a correctness requirement for the unpacked universal extension.
+
 ## Implemented in 5.6.2
 
 - Origin gate trusts the registered native messaging host's `allowed_origins` in addition to `direct-origin.txt`; a stale pairing file no longer blocks Brave/Chrome/Edge review, ownership or claim. `autoStart` still requires exact pairing; arbitrary extension origins return 400.
