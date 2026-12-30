@@ -1,5 +1,10 @@
 # Kestrel backlog
 
+## Implemented in 5.8.2
+
+- Streaming ZIP resume fix: `Verify & continue` and Resume reuse completed entries and the CRC-checked prefix of the unfinished entry instead of restarting that entry from byte zero. Per-entry `{size, crc}` checkpoints are saved every 32 MiB and on cancellation; legacy partial files without a checkpoint are verified against the decompressed archive prefix before appending, and corrupt prefixes are discarded. `done` / `verified` are monotonic across resume. Shared extension stays at `5.2.5`.
+- Test coverage: new `regression_zip_resume.py` (disposable data) plus `ZipResumeTests` in `test_transfer.py`.
+
 ## Implemented in 5.8.1
 
 - Shared extension freshness: `setup.iss` now detects equal-version content drift (missing or changed shared extension files) and refreshes the shared `%LOCALAPPDATA%\Programs\Kestrel\Browser` folder, while never downgrading a newer extension. Fixes the 5.8.0 stale `popup.js` loophole that kept the **Update Kestrel** button opening GitHub releases instead of the styled `update.html` popup.
