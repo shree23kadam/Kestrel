@@ -34,7 +34,7 @@
 | `regression_handoff.py`, `regression_torrent.py`, `regression_pause_lock.py`, `regression_matrix.py`, `regression_universal.py` | **PASS** (exit 0) | `regression_universal.py`: 16/16 PASS including shared browser byte parity with bundled `5.2.5` |
 | `regression_preview.py` | **PASS** (exit 0) | System Python + Playwright |
 | `regression_native.cjs`, `regression_browser.cjs`, `regression_ownership.cjs`, `regression_selfheal.cjs`, `regression_popup_ui.cjs`, `regression_chromium.cjs`, `regression_update_dialog.cjs` | **PASS** (exit 0) | Harness unchanged for 5.8.2 |
-| `regression_desktop_e2e.cjs`, `regression_brave_e2e.cjs` | **Deferred to post-install** | Exact packaged exe and fixture bytes cannot bind the fixed `Local\Kestrel_4_0_0` mutex / `127.0.0.1:49371` while the user's live `Kestrel-5.8.1.exe` holds them; rerun on the installed 5.8.2 before sign-off |
+| `regression_desktop_e2e.cjs`, `regression_brave_e2e.cjs` | **PASS** (exit 0) | Exact packaged `Kestrel-5.8.2.exe` with disposable profiles and fixture bytes; Brave e2e ran the unmodified harness, desktop e2e needed a 1.5 s wait for extension `onInstalled` before setting `mode:'review'` (same wait `regression_brave_e2e.cjs` already has; Chromium 1248 initializes `onInstalled` later than the original harness assumed) |
 
 ## Test harness environment prerequisites (5.8.2)
 
@@ -55,5 +55,13 @@
 - Signed Chrome Web Store listing and store IDs (Phase D deferred).
 - Authenticated GET/POST/blob/download replay.
 - Interactive downloads permission grant/revocation and real browser restart/upgrade during handoff.
-- 24h+ soak and a live manual click of the installed **Check for updates** against a newer published release.
+- 24h+ soak and a live manual click of the installed **Check for updates** when a newer release exists (on 5.8.2 this click was exercised and returned "You have the latest release."; availability/digest verification was exercised against the live GitHub API from the 5.8.1 updater).
 - Signed desktop builds (unsigned).
+
+## Post-install verification (this PC)
+
+- Installed `Kestrel-Setup-5.8.2.exe` silently (exit 0); `HKCU\Software\Kestrel\Launcher` = `C:\Users\shree\AppData\Local\Programs\Kestrel\5.8.2\Kestrel-5.8.2.exe` with SHA-256 `756d7f3da12763607211cccf0b15b0c15aec15ffc057e1990d10461a9e733528`.
+- Installed exe `--smoke` PASS, `--self-test` 142/142 OK, `regression_universal.py` 16/16 PASS (shared Browser `5.2.5.0` byte-identical to bundled).
+- Live installed **Check for updates** button: "You have the latest release."; 5.8.1 updater against live GitHub: found `5.8.2`, downloaded `Kestrel-Setup-5.8.2.exe` and verified published size `31021070` and SHA-256 `fc71866a...`.
+- Uninstalled `5.8.1` via its registered uninstaller (exit 0, "Removed all? Yes"; required temporarily closing the running 5.8.2 instance because both releases share `AppMutex=Local\Kestrel_4_0_0`). `5.8.0` has no registered uninstaller and remains as an unregistered folder. Only `5.8.2` is registered; queue, preferences (`42F312...`), startup preference, and shared extension remain intact.
+- Live installed 5.8.2 listens on `127.0.0.1:49371` and shows the paused job with `done = verified = 5085014347`.
