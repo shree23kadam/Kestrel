@@ -72,7 +72,11 @@ async function inspectZip(){
  var conn=document.querySelector('#links input:checked')?.value || document.querySelector('#links input')?.value;
  if(!conn){ document.getElementById('zipInfo').textContent='Select a connection first.'; return; }
  document.getElementById('estimate').textContent='Reading archive...';
- var v=await pywebview.api.preview(url,conn);
+ try{
+  var v=await pywebview.api.preview(url,conn);
+ }catch(e){
+  clearPreview(); document.getElementById('zipInfo').textContent=String(e); return;
+ }
  if(!v||v.supported===false){ clearPreview(); document.getElementById('zipInfo').textContent=v?.reason||'Preview unavailable.'; return; }
  previewData=v;
  var panel=document.getElementById('zipRows');
@@ -102,7 +106,7 @@ function suggest(){
  el('name').value=''
  el('name').placeholder=d.name==='Download'?'Automatic':d.name
 }
-el('mode').onchange=suggest
+el('mode').addEventListener('change',()=>{modeChanged();suggest();});
 suggest()
 
 if(d.done){
@@ -125,6 +129,6 @@ for(const id of ['cancel','later','start'])el(id).onclick=async()=>{
  if(msg){el('error').textContent=msg;document.querySelectorAll('footer button').forEach(b=>b.disabled=false)}
 }
 document.onkeydown=e=>{if(e.key==='Escape')el('cancel').click()}
-Object.assign(window,{render,boxes,plan});document.body.dataset.ready='yes'
+Object.assign(window,{render,boxes,plan,clearPreview,modeChanged,inspectZip,toggleAll});document.body.dataset.ready='yes'
 })
 </script>

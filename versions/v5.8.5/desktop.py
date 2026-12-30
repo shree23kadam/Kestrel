@@ -214,7 +214,7 @@ class Popup:
         with manager.lock:
             renewals=[] if self.job else [{"id":k,"label":v["label"]} for k,v in manager.jobs.items()
                 if v["state"] in ("Failed","Saved") and v["mode"] in ("auto","file","zip","tar") and v["host"]==site]
-        return dict(renewals=renewals,name=name,folder=folder,site=site,theme=manager.theme,
+        return dict(renewals=renewals,url=self.url,name=name,folder=folder,site=site,theme=manager.theme,
                     done=bool(self.job),protection=manager.protection,plan=manager.browserPlan or dict(mode=manager.output,strategy="smart"),
                     links=self.adapters())
 
@@ -236,8 +236,11 @@ class Popup:
     def preview(self,url,adapter):
         from transfer import preview
         link=next((l for l in manager.links if l.name==adapter),None)
-        if not link:raise ValueError("Choose an available connection.")
-        return preview(url,link,manager.ledger)
+        if not link:return {"supported":False,"reason":"Choose an available connection."}
+        try:
+            return preview(url,link,manager.ledger)
+        except Exception as exc:
+            return {"supported":False,"reason":str(exc)}
 
     def finish(self,action,name,folder,adapter,remember):
         with self._lock:
@@ -645,6 +648,7 @@ def background():
                 render(['Ethernet','Wi-Fi'],{});boxes()[1].click();
                 el('mode').value='auto';el('strategy').value='max';
                 el('protection').value='strict';el('skipScan').checked=true;let p=plan();return p.protection==='strict' && p.skip_scan && p.names.length===2 && p.mode==='auto' && p.strategy==='max'
+                && typeof inspectZip==='function' && typeof modeChanged==='function' && typeof clearPreview==='function' && typeof toggleAll==='function' && window._popupUrl==='https://example.org/test.zip'
                 && document.getElementById('start').getBoundingClientRect().bottom<=innerHeight
             })()"""):
                 child.destroy()
