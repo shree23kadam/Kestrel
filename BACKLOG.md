@@ -1,5 +1,11 @@
 # Kestrel backlog
 
+## Implemented in 5.8.1
+
+- Shared extension freshness: `setup.iss` now detects equal-version content drift (missing or changed shared extension files) and refreshes the shared `%LOCALAPPDATA%\Programs\Kestrel\Browser` folder, while never downgrading a newer extension. Fixes the 5.8.0 stale `popup.js` loophole that kept the **Update Kestrel** button opening GitHub releases instead of the styled `update.html` popup.
+- Shared extension bumped `5.2.4` -> `5.2.5` so the installer's version comparison refreshes shared bytes on upgrade; unpacked browsers reload once. Extension identity, folder and native host unchanged.
+- Test coverage: `regression_universal.py` now asserts byte parity between the installed shared Browser folder and the bundled one; `test_capture_repair.py` asserts stale files are overwritten.
+
 ## Implemented in 5.8.0
 
 - Hot-add-safe connection management: `manager.py::_scan()` classifies adapter diffs (additions never stop active jobs; same-name IP/gateway changes refresh routes; genuine required-link loss debounced across 2 scans / ≥ 6 s; `staged`/`verify`/`extract` phases guarded), `change_link()` adds warm-up grace and a clear message when `control.remote` is unavailable, and `start()` is resume-aware.

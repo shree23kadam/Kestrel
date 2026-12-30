@@ -1,0 +1,57 @@
+<!doctype html><meta charset=utf-8><style>
+*{box-sizing:border-box}body{margin:16px 20px;color:#182340;background:#f7f9ff;font:14px Segoe UI;--line:#d4daeb;--paper:white;--hint:#526485}body.dark{background:#101626;color:#eef2ff;--line:#394360;--paper:#1b2439;--hint:#b3bfdd;color-scheme:dark}h2{font-size:21px;margin:0 0 3px}small,label{color:var(--hint);font-weight:500}button{font:inherit;padding:8px 11px;background:var(--paper);border:1px solid var(--line);border-radius:9px;color:inherit;min-width:0;cursor:pointer;font-weight:600;white-space:nowrap}button:hover{border-color:#9076ff}button:disabled{opacity:.55;cursor:default}footer{display:flex;gap:9px;justify-content:end;margin-top:16px}#error{color:#e55247;font-size:13px;margin-top:8px}#status{color:var(--hint);font-size:13px;margin-top:10px}small{display:block;line-height:1.45}.notes{display:inline-block;margin-top:10px;font-size:13px;color:var(--focus);text-decoration:none}.notes:hover{text-decoration:underline}[hidden]{display:none}
+@font-face{font-family:"Kestrel Text";src:url("data:font/ttf;base64,__KESTREL_TEXT_FONT__") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Kestrel Text";src:url("data:font/ttf;base64,__KESTREL_SEMIBOLD_FONT__") format("truetype");font-weight:600;font-display:swap}
+
+body{--line:#bfc5c7;--paper:#ffffff;--hint:#525b60;--focus:#00766b;background:#eff4f7;color:#202326;font:15px/1.35 "Kestrel Text","Segoe UI",sans-serif}
+body.dark{--line:#3c454d;--paper:#132338;--hint:#b4bec6;--focus:#43dbc6;background:#0b1526;color:#eff0ed}
+h2{font:600 21px/1.35 "Kestrel Text","Segoe UI",sans-serif;letter-spacing:0;border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:8px}
+small{font-size:14px}
+button{border-radius:7px;font-weight:600}
+button:hover,button:focus-visible,a:focus-visible{border-color:var(--focus);outline-offset:2px}
+button.primary{background:#f4c362;color:#101e32;border:0}button.primary:hover{background:#ffdb88;color:#101e32}
+</style>
+<h2 id=heading>Kestrel <span id=ver></span> is available</h2>
+<small id=sub>Your queue and settings will be preserved. Kestrel will restart briefly to install.</small>
+<a id=notes class=notes href="https://github.com/shree23kadam/Kestrel/releases" target=_blank>View release notes ↗</a>
+<div id=status></div>
+<div id=error role=alert></div>
+<footer>
+  <button id=close>Close</button>
+  <button id=skip>Skip this version</button>
+  <button id=remind>Remind later</button>
+  <button class=primary id=update>Update now</button>
+</footer>
+<script>
+const el=id=>document.getElementById(id);
+window.addEventListener('pywebviewready',async()=>{
+ const api=pywebview.api,d=await api.info();
+ document.body.className=d.theme||'light';
+ el('ver').textContent=d.version||'';
+ if(d.notesUrl)el('notes').href=d.notesUrl;
+ const buttons=()=>[...document.querySelectorAll('footer button')];
+ async function act(kind){
+  el('error').textContent='';
+  buttons().forEach(b=>b.disabled=true);
+  if(kind==='update')el('status').textContent='Downloading and verifying installer…';
+  try{
+   const msg=await api.decide(kind);
+   if(msg){
+    el('status').textContent='';
+    el('error').textContent=msg;
+    buttons().forEach(b=>b.disabled=false);
+   }
+  }catch(e){
+   el('status').textContent='';
+   el('error').textContent=String(e);
+   buttons().forEach(b=>b.disabled=false);
+  }
+ }
+ el('close').onclick=()=>act('close');
+ el('skip').onclick=()=>act('skip');
+ el('remind').onclick=()=>act('remind');
+ el('update').onclick=()=>act('update');
+ document.onkeydown=e=>{if(e.key==='Escape')el('close').click()};
+ document.body.dataset.ready='yes';
+});
+</script>
