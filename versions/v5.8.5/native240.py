@@ -193,6 +193,7 @@ def torrent(source,folder,name,link,stop,ctl,report,policy,offline=False):
     handle=session.add_torrent(params)
     prev=done=0
     ready=False
+    info_name=""
     try:
         report("status","Finding peers and verifying pieces")
         while True:
@@ -225,6 +226,9 @@ def torrent(source,folder,name,link,stop,ctl,report,policy,offline=False):
                 for url in handle.http_seeds():handle.remove_http_seed(url)
                 handle.prioritize_files([4 if i in wanted else 0 for i in range(fs.num_files())])
                 report("total",total)
+                report("network_size",total)
+                info_name=info.name() or ""
+                if info_name: report("entry",info_name)
                 ready=True
                 continue
             if ready:
@@ -234,7 +238,7 @@ def torrent(source,folder,name,link,stop,ctl,report,policy,offline=False):
                     report("status","Checking existing data")
                     report("check_total",total)
                     report("check_progress",round(s.progress*total))
-                elif getattr(policy,"_was_checking",False):
+                else:
                     report("phase","torrent")
                     report("status","Downloading")
                 policy._was_checking=checking
@@ -277,7 +281,15 @@ def torrent(source,folder,name,link,stop,ctl,report,policy,offline=False):
     from defender import inspect
     inspect(stage,policy,stop,report)
     ctl.checkpoint(stop)
-    target=tr.publish(stage,Path(folder)/tr.safe_name(name or "Torrent"),True)
+    if getattr(policy,"create_subfolder",True):
+        target=tr.publish(stage,Path(folder)/tr.safe_name(name or info_name or "Torrent"),True)
+    else:
+        items=[p for p in stage.iterdir()]
+        last_target=Path(folder)
+        for item in items:
+            last_target=tr.publish(item,Path(folder)/tr.safe_name(item.name),item.is_dir())
+        shutil.rmtree(stage,ignore_errors=True)
+        target=last_target if len(items)==1 else Path(folder)
     marker.unlink()
     root.rmdir()
     return target

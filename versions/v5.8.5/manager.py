@@ -258,6 +258,7 @@ class Manager:
         torrent=d["mode"]=="torrent"
         if torrent:
             src=d["url"].strip()
+            j["create_subfolder"]=bool(d.get("create_subfolder",True))
             if not (src.startswith("magnet:?") or (src.lower().endswith(".torrent") and Path(src).is_file())):
                 raise ValueError("Choose a local .torrent file or a magnet link.")
             if not d["names"] or d.get("strict") or d.get("sha"):raise ValueError("P2P requires unmetered connections and piece hashes.")
@@ -407,6 +408,7 @@ class Manager:
             if j["mode"]=="torrent":
                 from native240 import torrent
                 policy.torrent_files=j.get("torrent_files")
+                policy.create_subfolder=j.get("create_subfolder",True)
                 result=torrent(source,j["folder"],j["name"],links,stop,ctl,report,policy)
             elif not staged:
                 try:
