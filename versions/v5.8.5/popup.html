@@ -17,6 +17,17 @@ button:hover,input:focus-visible,button:focus-visible,select:focus-visible{borde
 #links label:has(:checked){border-color:var(--focus);box-shadow:inset 3px 0 #17b6a4}
 input[type=checkbox]{accent-color:#00766b}
 button.primary,form button{background:#f4c362;color:#101e32;border:0}button.primary:hover,form button:hover{background:#ffdb88;color:#101e32}input,button,select{border-radius:7px}
+#zipRows:not(:empty){max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:6px;background:var(--paper)}
+#zipRows summary,#zipRows label,#zipRows .zbar{display:flex;align-items:center;gap:6px;padding:4px 8px;margin:0;font-size:12.5px;cursor:pointer;border-bottom:1px solid color-mix(in srgb,var(--line) 45%,transparent)}
+#zipRows summary:hover,#zipRows label:hover{background:rgba(127,127,127,.12)}
+#zipRows summary{font-weight:500;list-style:none}
+#zipRows summary:before{content:'▸';color:var(--hint);width:12px;text-align:center;flex-shrink:0}
+#zipRows details[open]>summary:before{content:'▾'}
+#zipRows .fname{overflow-wrap:anywhere;flex:1;min-width:0;display:flex;align-items:center;gap:6px}
+#zipRows .fsize{width:76px;text-align:right;white-space:nowrap;color:var(--hint);font-variant-numeric:tabular-nums;flex-shrink:0}
+#zipRows .fprio{width:104px;padding-left:8px;white-space:nowrap;color:var(--hint);flex-shrink:0;border-left:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+#zipRows .zbar{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--line);cursor:auto;font-weight:600;font-size:11.5px;padding:5px 8px}
+#zipRows .zbar button{padding:2px 6px;font-size:11px}
 </style>
 <h2 id=heading>New download</h2><small id=site></small>
 <label for=name>File or folder name</label><input id=name placeholder="Automatic">
@@ -24,7 +35,7 @@ button.primary,form button{background:#f4c362;color:#101e32;border:0}button.prim
 <div id=options><div class=row>
 <div><label for=mode>Output</label><select id=mode onchange="modeChanged()"><option value=auto title="Kestrel detects the archive type and extracts it; non-archives are saved as-is.">Autodetect and extract</option><option value=file title="Download the file and save it exactly as-is. Nothing is extracted. Use for videos, music, installers.">Download only - save file as-is</option><option value=advanced title="Stage the whole archive, then extract. Supports passwords, multi-part, 7z/RAR.">Advanced archive</option></select><label style="margin:4px 0 0;display:inline-flex;align-items:center;gap:6px;font-size:12px"><input type=checkbox id=forceFormat onchange="clearPreview();modeChanged()"> Force archive type</label><select id=forceType hidden style="margin-left:6px"><option value=zip>as ZIP</option><option value=tar>as TAR</option></select><small id=modeHelp style="display:block;margin-top:4px;font-size:12px">Autodetects archives and extracts them; other files are saved as-is.</small></div>
 <div><label for=strategy>Connection strategy</label><select id=strategy><option value=smart>Smart automatic</option><option value=max>Maximum speed</option><option value=saver>Data saver</option><option value=stable>Stability</option><option value=failover>Failover · one at a time</option><option value=custom>Custom lanes</option></select></div></div>
-<label>Connections · select one or more <button id=refresh>Refresh</button></label><div id=links></div><div id=zipOptions style="margin-top:8px"><button type=button id=inspectZip onclick="inspectZip()">Browse archive &amp; select files</button><p id=estimate style="font-size:12px;margin:4px 0"></p><div id=zipRows style="max-height:180px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:4px;margin-top:4px"></div><small id=zipInfo style="display:block;margin-top:4px;font-size:12px"></small></div>
+<label>Connections · select one or more <button id=refresh>Refresh</button></label><div id=links></div><div id=zipOptions style="margin-top:8px"><button type=button id=inspectZip onclick="inspectZip()">Browse archive &amp; select files</button><p id=estimate style="font-size:12px;margin:4px 0"></p><div id=zipRows></div><small id=zipInfo style="display:block;margin-top:4px;font-size:12px"></small></div>
 <label for=protection>Microsoft Defender protection</label><select id=protection><option value=off>Off</option><option value=standard>Standard · scan final files</option><option value=strict>Strict · scan archive and final files</option></select>
 <label><input type=checkbox id=skipScan> Skip Defender scan for this download</label>
 <div id=refresh hidden><select id=jobs></select><button type=button id=renewJob>Replace saved URL</button><small>Resume in Kestrel to verify.</small></div>
@@ -65,6 +76,15 @@ function modeChanged(){
  var zo=document.getElementById('zipOptions');
  if(zo) zo.hidden = !(archive);
 }
+function fmtSize(n){if(!n)return '0 B';let k=Math.max(0,Math.min(4,Math.floor(Math.log(n)/Math.log(1024))));return (n/1024**k).toFixed(k?1:0)+' '+['B','KiB','MiB','GiB','TiB'][k]}
+function fileTypeIcon(name,folder){
+ if(folder)return '<svg width=14 height=14 viewBox="0 0 16 16" style="flex-shrink:0"><path fill="#eab308" d="M1.5 3A1.5 1.5 0 0 0 0 4.5v8A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 14.5 5H8L6.5 3z"/></svg>';
+ const ext=(name.split('.').pop()||'').toLowerCase();
+ if(/^(mp4|mkv|avi|mov|webm|wmv|flv|m4v)$/.test(ext))return '<svg width=14 height=14 viewBox="0 0 16 16" style="flex-shrink:0"><rect x="1" y="2" width="14" height="12" rx="2" fill="none" stroke="#a855f7" stroke-width="1.4"/><polygon points="6.5,5.2 11.5,8 6.5,10.8" fill="#a855f7"/></svg>';
+ if(/^(jpg|jpeg|png|gif|webp|bmp|svg|ico)$/.test(ext))return '<svg width=14 height=14 viewBox="0 0 16 16" style="flex-shrink:0"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="#38bdf8" stroke-width="1.4"/><circle cx="5.2" cy="6" r="1.2" fill="#38bdf8"/><path d="M2.5 12l3.5-3.5 2.5 2.5 2.5-2.5 3 3.5z" fill="#38bdf8"/></svg>';
+ if(/^(zip|rar|7z|tar|gz|xz|bz2|zst)$/.test(ext))return '<svg width=14 height=14 viewBox="0 0 16 16" style="flex-shrink:0"><rect x="2" y="1.5" width="12" height="13" rx="1.5" fill="none" stroke="#f59e0b" stroke-width="1.4"/><path d="M7 2v12M7 4h2M7 7h2M7 10h2" stroke="#f59e0b" stroke-width="1.3"/></svg>';
+ return '<svg width=14 height=14 viewBox="0 0 16 16" style="flex-shrink:0"><path d="M3 1.5h7l3 3v10H3z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 7.5h5M5.5 10h5" stroke="currentColor" stroke-width="1.2"/></svg>';
+}
 async function inspectZip(){
  clearPreview();
  if(!window._popupUrl){ document.getElementById('zipInfo').textContent='No URL available for preview.'; return; }
@@ -80,9 +100,49 @@ async function inspectZip(){
  if(!v||v.supported===false){ clearPreview(); document.getElementById('zipInfo').textContent=v?.reason||'Preview unavailable.'; return; }
  previewData=v;
  var panel=document.getElementById('zipRows');
- var rows=v.entries.map((e,i)=>'<label style="display:block;padding:2px 4px;font-size:12px"><input type=checkbox data-file value='+i+' checked> '+e[0]+' <small>('+(e[1]<1024?e[1]+' B':(e[1]/1024).toFixed(1)+' KiB')+')</small></label>').join('');
- panel.innerHTML='<div style="padding:4px"><label><input type=checkbox checked onchange="toggleAll(this)"> All files</label></div>'+rows;
- estimate();
+ panel.innerHTML='<div class="zbar"><input type="checkbox" aria-label="Select all files"><span class="fname">Name ▴ <button type="button">Expand</button><button type="button">Collapse</button></span><span class="fsize">Total Size</span><span class="fprio">Download Priority</span></div>';
+ var root={el:panel,box:panel.querySelector('input'),dirs:new Map(),children:[]},nodes=[root];
+ function add(parent,name,folder,depth){
+   var el=document.createElement(folder?'details':'label'),row=folder?document.createElement('summary'):el;
+   if(folder)el.append(row);
+   row.style.paddingLeft=(Math.min(depth,6)*14+(folder?6:22))+'px';
+   var box=document.createElement('input'),title=document.createElement('span'),sz=document.createElement('small'),pr=document.createElement('small');
+   title.className='fname';title.innerHTML=fileTypeIcon(name,folder)+'<span></span>';title.lastChild.textContent=name;
+   sz.className='fsize';pr.className='fprio';pr.textContent='Normal';
+   box.type='checkbox';box.checked=true;box.setAttribute('aria-label','Select '+name);
+   row.append(box,title,sz,pr);parent.el.append(el);
+   var n={el,box,info:sz,prio:pr,dirs:new Map(),children:[]};
+   parent.children.push(n);nodes.push(n);return n;
+ }
+ v.entries.forEach(function(e,index){
+   var parts=e[0].split(/[\\/]/).filter(Boolean),name=parts.pop()||e[0],parent=root;
+   parts.forEach(function(part,depth){
+     if(!parent.dirs.has(part))parent.dirs.set(part,add(parent,part,true,depth));
+     parent=parent.dirs.get(part);
+   });
+   var n=add(parent,name,false,parts.length);
+   n.box.dataset.file='';n.box.value=index;n.size=e[1];n.count=1;n.info.textContent=fmtSize(e[1]);
+ });
+ function refresh(){
+   for(var i=nodes.length-1;i>=0;i--){
+     var n=nodes[i];
+     if(!n.children.length){if(n.prio)n.prio.textContent=n.box.checked?'Normal':'Skip';n.on=Number(n.box.checked);continue;}
+     n.count=n.on=n.size=0;
+     for(var c of n.children){n.count+=c.count;n.on+=c.on;n.size+=c.size;}
+     n.box.checked=n.on===n.count;n.box.indeterminate=n.on>0&&!n.box.checked;
+     if(n.info)n.info.textContent=fmtSize(n.size);
+     if(n.prio)n.prio.textContent=n.on===0?'Skip':n.on===n.count?'Normal':'Mixed';
+   }
+   estimate();
+ }
+ for(var n of nodes)(function(node){node.box.onchange=function(){
+   if(node.children.length)node.el.querySelectorAll('input[data-file]').forEach(function(inp){inp.checked=node.box.checked;});
+   refresh();
+ };})(n);
+ panel.querySelectorAll('.zbar button').forEach(function(btn,i){btn.onclick=function(){
+   panel.querySelectorAll('details').forEach(function(d){d.open=i===0;});
+ };});
+ refresh();
 }
 function toggleAll(cb){ document.querySelectorAll('#zipRows input[data-file]').forEach(x=>x.checked=cb.checked); estimate(); }
 function selection(){ return [...document.querySelectorAll('#zipRows input[data-file]:checked')].map(el=>previewData.entries[Number(el.value)]); }

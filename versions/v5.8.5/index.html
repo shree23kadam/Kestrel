@@ -8,17 +8,19 @@ main{margin-left:206px;padding:30px clamp(20px,3.2vw,55px);max-width:1560px}head
 label{font-weight:600;display:block;font-size:13px;margin:14px 0 6px}input,select{width:100%;font-weight:400}input[type=checkbox]{width:17px;height:17px;accent-color:var(--cta);flex:none}input[type=number]{max-width:160px}dialog{color:var(--ink);background:var(--paper);border:none;border-radius:20px;width:min(610px,94vw);padding:25px 28px;max-height:95vh;box-shadow:0 20px 80px #080e2940}dialog::backdrop{background:#0b133a75;backdrop-filter:blur(4px)}form footer{display:flex;justify-content:flex-end;gap:10px;margin-top:23px}form .device{padding:8px 0}form .device label{margin:0}details{margin-top:15px}summary{cursor:pointer;font-weight:600;color:var(--blue)}.settings p{margin:6px 0 14px;max-width:75ch}.settings section{padding-bottom:22px;margin-bottom:20px;border-bottom:1px solid var(--line)}.settings section:last-child{border:0;margin:0;padding:0}#toast{position:fixed;bottom:24px;right:24px;z-index:10;background:#302b50;color:white;padding:13px 18px;border-radius:11px;max-width:480px;box-shadow:0 5px 20px #0002}.wrap{overflow-wrap:anywhere}.iconbtn{padding:8px;border:0;background:none}.warn{color:var(--red);margin:10px 0}.wide{width:100%}[hidden]{display:none!important}
 @media(max-width:1000px){aside{width:172px;padding:20px 9px}aside button{gap:9px;padding:11px 8px}.brand{padding-left:4px}main{margin-left:172px;padding:22px 16px}.panel{padding:16px}.split{grid-template-columns:minmax(0,1fr) minmax(242px,1fr);gap:10px}.strip{gap:10px}header p{font-size:13px}}
 @media(max-width:840px){aside{width:65px}aside span,aside small,aside i{display:none}.brand{padding-left:4px}aside button{justify-content:center}main{margin-left:65px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-#zipRows:not(:empty){max-height:min(38vh,340px);overflow:auto;border:1px solid var(--line);border-radius:12px;margin:10px 0;overscroll-behavior:contain}
-#zipRows summary,#zipRows label,#zipRows .zbar{display:flex;align-items:center;gap:8px;padding:6px 9px;margin:0;font-size:13px;cursor:pointer}
-#zipRows summary:hover,#zipRows label:hover{background:var(--soft)}
-#zipRows summary{font-weight:600;list-style:none}
-#zipRows summary:before{content:'▸';color:var(--sub)}
-#zipRows details[open]>summary:before{content:'▾'}
-#zipRows label{font-weight:400;padding-left:24px}
-#zipRows span{overflow-wrap:anywhere;flex:1;min-width:0}
-#zipRows small{white-space:nowrap;color:var(--sub)}
-#zipRows .zbar{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line);flex-wrap:wrap;cursor:auto}
-#zipRows .zbar button{padding:4px 8px;font-size:12px}
+#zipRows:not(:empty),#tfiles:not(:empty){max-height:min(38vh,340px);overflow:auto;border:1px solid var(--line);border-radius:8px;margin:10px 0;overscroll-behavior:contain;background:var(--paper)}
+#zipRows summary,#zipRows label,#zipRows .zbar,#tfiles summary,#tfiles label,#tfiles .zbar{display:flex;align-items:center;gap:6px;padding:4px 8px;margin:0;font-size:13px;cursor:pointer;border-bottom:1px solid color-mix(in srgb,var(--line) 45%,transparent)}
+#zipRows summary:hover,#zipRows label:hover,#tfiles summary:hover,#tfiles label:hover{background:var(--soft)}
+#zipRows summary,#tfiles summary{font-weight:500;list-style:none}
+#zipRows summary:before,#tfiles summary:before{content:'▸';color:var(--sub);width:12px;text-align:center;flex-shrink:0}
+#zipRows details[open]>summary:before,#tfiles details[open]>summary:before{content:'▾'}
+#zipRows label,#tfiles label{font-weight:400;padding-left:24px}
+#zipRows .fname,#tfiles .fname{overflow-wrap:anywhere;flex:1;min-width:0;display:flex;align-items:center;gap:6px}
+#zipRows .fsize,#tfiles .fsize{width:88px;text-align:right;white-space:nowrap;color:var(--sub);font-variant-numeric:tabular-nums;flex-shrink:0}
+#zipRows .fprio,#tfiles .fprio{width:116px;padding-left:10px;white-space:nowrap;color:var(--sub);flex-shrink:0;border-left:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+#zipRows .zbar,#tfiles .zbar{position:sticky;top:0;z-index:2;background:var(--soft);border-bottom:1px solid var(--line);cursor:auto;font-weight:600;font-size:12px;padding:5px 8px}
+#zipRows .zbar .fname,#tfiles .zbar .fname{gap:8px}
+#zipRows .zbar button,#tfiles .zbar button{padding:2px 7px;font-size:11px}
 
 .release{border-top:1px solid #34485e;margin-top:12px;padding-top:12px;text-align:center}
 #checkUpdate{background:#53e0c6;color:#082338;justify-content:center;gap:8px;padding:10px 4px;font-size:16px;border-radius:8px}
@@ -557,22 +559,31 @@ async function inspectZip(){
  if(v.supported===false){clearPreview();$('estimate').textContent=v.reason||'Preview unavailable.';return}
  showFiles(v)
 }
-function showFiles(v){
- previewData=v;
- const panel=$('zipRows');
- panel.innerHTML='<div class="zbar"><input type="checkbox" aria-label="Select all files"><b>All files</b><button type="button">Expand all</button><button type="button">Collapse all</button></div>';
+function fileTypeIcon(name,folder){
+ if(folder)return '<svg width=15 height=15 viewBox="0 0 16 16" style="flex-shrink:0"><path fill="#eab308" d="M1.5 3A1.5 1.5 0 0 0 0 4.5v8A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 14.5 5H8L6.5 3z"/></svg>';
+ const ext=(name.split('.').pop()||'').toLowerCase();
+ if(/^(mp4|mkv|avi|mov|webm|wmv|flv|m4v)$/.test(ext))return '<svg width=15 height=15 viewBox="0 0 16 16" style="flex-shrink:0"><rect x="1" y="2" width="14" height="12" rx="2" fill="none" stroke="#a855f7" stroke-width="1.4"/><polygon points="6.5,5.2 11.5,8 6.5,10.8" fill="#a855f7"/></svg>';
+ if(/^(jpg|jpeg|png|gif|webp|bmp|svg|ico)$/.test(ext))return '<svg width=15 height=15 viewBox="0 0 16 16" style="flex-shrink:0"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="#38bdf8" stroke-width="1.4"/><circle cx="5.2" cy="6" r="1.2" fill="#38bdf8"/><path d="M2.5 12l3.5-3.5 2.5 2.5 2.5-2.5 3 3.5z" fill="#38bdf8"/></svg>';
+ if(/^(zip|rar|7z|tar|gz|xz|bz2|zst)$/.test(ext))return '<svg width=15 height=15 viewBox="0 0 16 16" style="flex-shrink:0"><rect x="2" y="1.5" width="12" height="13" rx="1.5" fill="none" stroke="#f59e0b" stroke-width="1.4"/><path d="M7 2v12M7 4h2M7 7h2M7 10h2" stroke="#f59e0b" stroke-width="1.3"/></svg>';
+ return '<svg width=15 height=15 viewBox="0 0 16 16" style="flex-shrink:0"><path d="M3 1.5h7l3 3v10H3z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 7.5h5M5.5 10h5" stroke="currentColor" stroke-width="1.2"/></svg>';
+}
+function renderFileTree(panel,entries,onUpdate,indexFn=(_,i)=>i){
+ panel.innerHTML='<div class="zbar"><input type="checkbox" aria-label="Select all files"><span class="fname">Name ▴ <button type="button">Expand all</button><button type="button">Collapse all</button></span><span class="fsize">Total Size</span><span class="fprio">Download Priority</span></div>';
  const root={el:panel,box:panel.querySelector('input'),dirs:new Map(),children:[]},nodes=[root];
  function add(parent,name,folder,depth){
    const el=document.createElement(folder?'details':'label'),row=folder?document.createElement('summary'):el;
    if(folder)el.append(row);
-   row.style.paddingLeft=(Math.min(depth,6)*15+(folder?9:24))+'px';
-   const box=document.createElement('input'),title=document.createElement('span'),info=document.createElement('small');
-   title.textContent=name;box.type='checkbox';box.checked=true;box.setAttribute('aria-label','Select '+name);
-   row.append(box,title,info);parent.el.append(el);
-   const n={el,box,info,dirs:new Map(),children:[]};
+   row.style.paddingLeft=(Math.min(depth,6)*16+(folder?8:24))+'px';
+   const box=document.createElement('input'),title=document.createElement('span'),sz=document.createElement('small'),pr=document.createElement('small');
+   title.className='fname';title.innerHTML=fileTypeIcon(name,folder)+'<span></span>';title.lastChild.textContent=name;
+   sz.className='fsize';pr.className='fprio';pr.textContent='Normal';
+   box.type='checkbox';box.checked=true;box.setAttribute('aria-label','Select '+name);
+   row.append(box,title,sz,pr);parent.el.append(el);
+   const n={el,box,info:sz,prio:pr,dirs:new Map(),children:[]};
    parent.children.push(n);nodes.push(n);return n
  }
- v.entries.forEach(([path,size],index)=>{
+ entries.forEach((entry,i)=>{
+   const path=entry[0],size=entry[1],val=indexFn(entry,i);
    const parts=path.split(/[\\/]/).filter(Boolean),name=parts.pop()||path;
    let parent=root;
    parts.forEach((part,depth)=>{
@@ -580,18 +591,19 @@ function showFiles(v){
      parent=parent.dirs.get(part)
    });
    const n=add(parent,name,false,parts.length);
-   n.box.dataset.file='';n.box.value=index;n.size=size;n.count=1;n.info.textContent=fmt(size)
+   n.box.dataset.file='';n.box.value=val;n.size=size;n.count=1;n.info.textContent=fmt(size)
  });
  function refresh(){
    for(let i=nodes.length-1;i>=0;i--){
      const n=nodes[i];
-     if(!n.children.length){n.on=Number(n.box.checked);continue}
+     if(!n.children.length){if(n.prio)n.prio.textContent=n.box.checked?'Normal':'Skip';n.on=Number(n.box.checked);continue}
      n.count=n.on=n.size=0;
      for(const c of n.children){n.count+=c.count;n.on+=c.on;n.size+=c.size}
      n.box.checked=n.on===n.count;n.box.indeterminate=n.on>0&&!n.box.checked;
-     if(n.info)n.info.textContent=n.on+'/'+n.count+' · '+fmt(n.size)
+     if(n.info)n.info.textContent=fmt(n.size);
+     if(n.prio)n.prio.textContent=n.on===0?'Skip':n.on===n.count?'Normal':'Mixed';
    }
-   estimate()
+   if(onUpdate)onUpdate()
  }
  for(const n of nodes)n.box.onchange=()=>{
    if(n.children.length)for(const input of n.el.querySelectorAll('input[data-file]'))input.checked=n.box.checked;
@@ -601,6 +613,10 @@ function showFiles(v){
    for(const d of panel.querySelectorAll('details'))d.open=i===0
  });
  refresh()
+}
+function showFiles(v){
+ previewData=v;
+ renderFileTree($('zipRows'),v.entries,estimate);
 }
 function profiles(){
  $('profileRows').innerHTML=state.links.map(({name},i)=>{
@@ -619,10 +635,7 @@ async function torrentPreview(){
  box.replaceChildren()
  if(!data){box.textContent='Metadata unavailable. Retry or download all files.';return}
  torrentList=data
- for(const [i,path,size] of data.files){
-  let row=document.createElement('label'),c=document.createElement('input')
-  c.type='checkbox';c.checked=true;c.value=i;row.append(c,' '+path+' · '+fmt(size));box.append(row)
- }
+ renderFileTree(box,data.files.map(([idx,path,size])=>[path,size,idx]),null,e=>e[2]);
 }
 function modeChanged(force){
  const url=$('url').value.trim(),t=/^magnet:\?/.test(url)||(!/^https?:/i.test(url)&&/\.torrent$/i.test(url))
@@ -719,7 +732,7 @@ $('form').onsubmit=async e=>{
  if(!editing){
  d.mirror=$('mirror').value.trim();d.protocol=$('proto').value;
  if(!editing&&$('mode').value==='torrent'&&torrentList){
- let files=[...$('tfiles').querySelectorAll('input:checked')].map(c=>Number(c.value))
+ let files=[...$('tfiles').querySelectorAll('input[data-file]:checked')].map(c=>Number(c.value))
  if(!files.length)return notify('Select at least one torrent file.')
  d.torrent_files={files,hash:torrentList.hash}
 }
