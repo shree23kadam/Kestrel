@@ -41,6 +41,14 @@ These rules are mandatory for every Kestrel build/release cycle. Do not break th
 - Queue data and user settings must be preserved across upgrades.
 - Builds must be unsigned-aware: document that builds are unsigned.
 
+## Rule 5: No Silent Feature Regression
+- No release may ship with a feature that worked in the immediately preceding released version removed, disabled, or silently degraded, unless the removal is explicitly listed in the release notes, approved by the user, and has a migration/deprecation path.
+- Every release must include a FEATURES.md diff against the prior release. Any line removed from the feature inventory must be justified and approved.
+- Removals require an explicit feature-removal tag in the commit message and user sign-off.
+- Regression test count must not decrease between releases. A drop in test count is a release blocker.
+- Before any commit that removes lines from transfer.py, index.html, popup.html, desktop.py, or manager.py, the diff must be reviewed against the feature inventory. Silent deletions are blocked.
+- Keep the previous installer in releases/ for one-step rollback.
+
 ## Enforcement
 - These rules are mandatory. Do not break them unless the user explicitly says so.
 - If a rule cannot be followed (e.g., no network, no auth), report the blocker and wait for user instruction.
