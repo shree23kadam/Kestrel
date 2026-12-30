@@ -1,7 +1,6 @@
-# Kestrel 5.8.4 for Windows x64
+# Kestrel 5.8.5 for Windows x64
 
-**New in 5.8.4 (queue-compatible with 4.0.0 / 5.x, no profile migration; builds are unsigned):** Output mode options and Force archive type checkbox now in download-accept popup. File selection in every download dialog. More options in app button. Verify bar UX improved. Rule 5 added.
-**New in 5.8.2 (queue-compatible with 4.0.0 / 5.x, no profile migration; builds are unsigned):** Streaming ZIP resume is now per-entry and CRC-checkpointed. **Verify & continue** and Resume reuse completed entries and the validated prefix of a partially extracted entry instead of starting that entry over; progress never rolls backward on resume. Existing partial files without a checkpoint are verified against the archive prefix before continuing; corrupt prefixes are rejected.
+**New in 5.8.5 (patch to 5.8.4; queue-compatible with 4.0.0 / 5.x, no profile migration; builds are unsigned):** Fixed a JavaScript syntax error in `index.html` (`SyntaxError: Unexpected token ')'` on the verify/progress bar expression) that prevented the main UI from rendering in 5.8.4. All 5.8.4 features (output mode options, archive file selection, STORE ZIP resume, verify bar, "More options in app") are preserved.
 **New in 5.8.1 (queue-compatible with 4.0.0 / 5.x, no profile migration; builds are unsigned):** Shared extension refreshed to 5.2.5 — the installer now detects stale shared extension bytes and repairs them on an equal-version upgrade. The `Update Kestrel` button in the extension popup opens the styled update reminder popup instead of a browser tab.
 **New in 5.8.0 (queue-compatible with 4.0.0 / 5.x, no profile migration; builds are unsigned):**
 - **Hot-add-safe connection management:** Adding or refreshing a network adapter no longer restarts active downloads; adapter address changes refresh routes, and genuine required-link loss is debounced across 2 scans (≥ 6 s).
