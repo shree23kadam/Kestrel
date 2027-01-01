@@ -1,0 +1,200 @@
+<!doctype html><meta charset=utf-8><style>
+*{box-sizing:border-box}body{margin:20px 24px;color:#182340;background:#f7f9ff;font:14px Segoe UI;--line:#d4daeb;--paper:white;--hint:#526485}body.dark{background:#101626;color:#eef2ff;--line:#394360;--paper:#1b2439;--hint:#b3bfdd;color-scheme:dark}h2{font-size:21px;margin:0 0 3px}small,label{color:var(--hint);font-weight:500}label{display:block;margin:12px 0 5px}input,button,select{font:inherit;padding:8px 11px;background:var(--paper);border:1px solid var(--line);border-radius:9px;color:inherit;min-width:0}input,select{width:100%}input[type=checkbox]{width:auto;accent-color:#6545df;vertical-align:middle}button{cursor:pointer;font-weight:600;white-space:nowrap}button:hover{border-color:#9076ff}.primary{background:#6046db;color:white;border-color:transparent}.row,footer{display:flex;gap:9px}footer{justify-content:end;margin-top:14px}#error{color:#e55247;font-size:13px}small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}b{color:#10ae96}[hidden]{display:none}
+#links{display:flex;flex-wrap:wrap;gap:6px;max-height:94px;overflow:auto}#links label{margin:0;border:1px solid var(--line);border-radius:9px;padding:6px 9px;background:var(--paper);cursor:pointer}#links label:has(:checked){border-color:#9279ff;color:inherit}#links select{width:68px;padding:2px} .row>div{flex:1;min-width:0}#refresh{font-size:12px;padding:3px 9px;margin-left:8px}footer{margin-top:10px}body{margin:16px 20px}label{margin-top:9px}#remember{margin-left:0}
+@font-face{font-family:"Kestrel Text";src:url("data:font/ttf;base64,__KESTREL_TEXT_FONT__") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Kestrel Text";src:url("data:font/ttf;base64,__KESTREL_SEMIBOLD_FONT__") format("truetype");font-weight:600;font-display:swap}
+
+body{--line:#bfc5c7;--paper:#ffffff;--hint:#525b60;--focus:#00766b;background:#eff4f7;color:#202326;font:15px/1.35 "Kestrel Text","Segoe UI",sans-serif}
+body.dark{--line:#3c454d;--paper:#132338;--hint:#b4bec6;--focus:#43dbc6;background:#0b1526;color:#eff0ed}
+h2{font:600 21px/1.35 "Kestrel Text","Segoe UI",sans-serif;letter-spacing:0;border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:8px}
+label,small{font-size:14px}
+input,button,select{border-radius:2px}
+button{font-weight:600}
+button:hover,input:focus-visible,button:focus-visible,select:focus-visible{border-color:var(--focus);outline-offset:2px}
+.primary{background:#00766b;color:white;border-color:#00766b}
+.primary:hover{background:#005950;color:white}
+#links label{border-radius:2px}
+#links label:has(:checked){border-color:var(--focus);box-shadow:inset 3px 0 #17b6a4}
+input[type=checkbox]{accent-color:#00766b}
+button.primary,form button{background:#f4c362;color:#101e32;border:0}button.primary:hover,form button:hover{background:#ffdb88;color:#101e32}input,button,select{border-radius:7px}
+#zipRows:not(:empty){max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:6px;background:var(--paper)}
+#zipRows summary,#zipRows label,#zipRows .zbar{display:flex;align-items:center;gap:6px;padding:4px 8px;margin:0;font-size:12.5px;cursor:pointer;border-bottom:1px solid color-mix(in srgb,var(--line) 45%,transparent)}
+#zipRows summary:hover,#zipRows label:hover{background:rgba(127,127,127,.12)}
+#zipRows summary{font-weight:500;list-style:none}
+#zipRows summary:before{content:'▸';color:var(--hint);width:12px;text-align:center;flex-shrink:0}
+#zipRows details[open]>summary:before{content:'▾'}
+#zipRows .fname{overflow-wrap:anywhere;flex:1;min-width:0;display:flex;align-items:center;gap:6px}
+#zipRows .fsize{width:76px;text-align:right;white-space:nowrap;color:var(--hint);font-variant-numeric:tabular-nums;flex-shrink:0}
+#zipRows .fprio{width:104px;padding-left:8px;white-space:nowrap;color:var(--hint);flex-shrink:0;border-left:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+#zipRows .zbar{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--line);cursor:auto;font-weight:600;font-size:11.5px;padding:5px 8px}
+#zipRows .zbar button{padding:2px 6px;font-size:11px}
+</style>
+<h2 id=heading>New download</h2><small id=site></small>
+<label for=name>File or folder name</label><input id=name placeholder="Automatic">
+<label for=folder>Save in</label><div class=row><input id=folder><button id=browse>Browse</button></div>
+<div id=options><div class=row>
+<div><label for=mode>Output</label><select id=mode onchange="modeChanged()"><option value=auto title="Kestrel detects the archive type and extracts it; non-archives are saved as-is.">Autodetect and extract</option><option value=file title="Download the file and save it exactly as-is. Nothing is extracted. Use for videos, music, installers.">Download only - save file as-is</option><option value=advanced title="Stage the whole archive, then extract. Supports passwords, multi-part, 7z/RAR.">Advanced archive</option></select><label style="margin:4px 0 0;display:inline-flex;align-items:center;gap:6px;font-size:12px"><input type=checkbox id=forceFormat onchange="clearPreview();modeChanged()"> Force archive type</label><select id=forceType hidden style="margin-left:6px"><option value=zip>as ZIP</option><option value=rar>as RAR</option><option value=7z>as 7Z</option><option value=tar>as TAR</option><option value=targz>as TAR.GZ (TGZ)</option><option value=gz>as GZ</option><option value=tarxz>as TAR.XZ (TXZ)</option><option value=tarbz2>as TAR.BZ2 (TBZ2)</option><option value=tarzst>as TAR.ZST (TZST)</option></select><small id=modeHelp style="display:block;margin-top:4px;font-size:12px">Autodetects archives and extracts them; other files are saved as-is.</small></div>
+<div><label for=strategy>Connection strategy</label><select id=strategy><option value=smart>Smart automatic</option><option value=max>Maximum speed</option><option value=saver>Data saver</option><option value=stable>Stability</option><option value=failover>Failover · one at a time</option><option value=custom>Custom lanes</option></select></div></div>
+<label>Connections · select one or more <button id=refresh>Refresh</button></label><div id=links></div><div id=zipOptions style="margin-top:8px"><button type=button id=inspectZip onclick="inspectZip()">Browse archive &amp; select files</button><p id=estimate style="font-size:12px;margin:4px 0"></p><div id=zipRows></div><small id=zipInfo style="display:block;margin-top:4px;font-size:12px"></small></div>
+<label for=protection>Microsoft Defender protection</label><select id=protection><option value=off>Off</option><option value=standard>Standard · scan final files</option><option value=strict>Strict · scan archive and final files</option></select>
+<label><input type=checkbox id=skipScan> Skip Defender scan for this download</label>
+<div id=refresh hidden><select id=jobs></select><button type=button id=renewJob>Replace saved URL</button><small>Resume in Kestrel to verify.</small></div>
+<label><input id=remember type=checkbox> Always start automatically with my defaults</label></div>
+<label hidden id=again><input id=hide type=checkbox> Don’t show this again</label>
+<div id=error role=alert></div>
+<footer><button id=moreopts type=button>More options in app</button><button id=cancel>Cancel</button><button id=later>Download later</button><button class=primary id=start>Start download</button></footer>
+<script>
+const el=id=>document.getElementById(id);
+window.addEventListener('pywebviewready',async()=>{
+const api=pywebview.api,d=await api.info();
+document.body.className=d.theme;el('site').textContent=d.site;el('name').value=d.name;el('folder').value=d.folder;window._popupUrl=d.url||'';
+el('protection').value=d.protection||'standard';el('mode').value='auto';el('strategy').value=d.plan.strategy;
+const boxes=()=>[...document.querySelectorAll('#links input')];
+function plan(){
+ const picked=boxes().filter(b=>b.checked);
+ let sel=null;if(previewData){const ns=selection().map(e=>e[0]);if(ns.length)sel={names:ns,tag:previewData.tag,size:previewData.size};}
+ let forcedMode = el('forceFormat')?.checked ? (el('forceType')?.value||'zip') : null;
+ let selectionMode = forcedMode || previewData?.format || 'zip';
+ if(selectionMode==='archive') selectionMode = forcedMode || 'advanced';
+ const selectedMode = el('mode').value||'auto';
+ const mode = sel ? selectionMode : (forcedMode || selectedMode);
+ return {protection:el('protection').value,skip_scan:el('skipScan').checked,names:picked.map(b=>b.value),priority:Object.fromEntries(picked.map(b=>[b.value,+b.nextElementSibling.value])),mode:mode,strategy:el('strategy').value,force:el('forceFormat')?.checked||false,forceType:el('forceType')?.value||'zip',selection:sel}
+}
+function render(names,p){
+ el('links').replaceChildren();
+ for(const n of names){
+  const label=document.createElement('label'),box=document.createElement('input'),lanes=document.createElement('select');
+  box.type='checkbox';box.value=n;box.checked=(p.names||names.slice(0,1)).includes(n);
+  for(let i=1;i<=4;i++)lanes.add(new Option(i+'×',i))
+  lanes.value=p.priority?.[n]||2;lanes.hidden=el('strategy').value!=='custom';lanes.title='Workers for '+n;
+  label.append(box,document.createTextNode(n+' '),lanes);el('links').append(label)
+ }
+ if(!names.length)el('links').textContent='No connections available. Refresh after connecting.'
+}
+let previewData=null;
+function clearPreview(){previewData=null;var zr=document.getElementById('zipRows');if(zr)zr.innerHTML='';var est=document.getElementById('estimate');if(est)est.textContent='';var zi=document.getElementById('zipInfo');if(zi)zi.textContent='';}
+function modeChanged(){
+ var m=document.getElementById('mode'),force=!!document.getElementById('forceFormat')?.checked;
+ var ft=document.getElementById('forceType'); if(ft) ft.hidden=!force;
+ var mode=m.value, archive=mode!=='file';
+ var help=document.getElementById('modeHelp');
+ if(help) help.textContent = mode==='file' ? 'Saves the original file without extracting it.' : mode==='advanced' ? 'Stages the whole archive, then extracts.' : 'Autodetects archives and extracts them; other files are saved as-is.';
+ var zo=document.getElementById('zipOptions');
+ if(zo) zo.hidden = !(archive);
+}
+function fmtSize(n){if(!n)return '0 B';let k=Math.max(0,Math.min(4,Math.floor(Math.log(n)/Math.log(1024))));return (n/1024**k).toFixed(k?1:0)+' '+['B','KiB','MiB','GiB','TiB'][k]}
+function fileTypeIcon(name,folder){
+ if(folder)return '<svg width=14 height=14 viewBox="0 0 16 16" style="flex-shrink:0"><path fill="#eab308" d="M1.5 3A1.5 1.5 0 0 0 0 4.5v8A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 14.5 5H8L6.5 3z"/></svg>';
+ const ext=(name.split('.').pop()||'').toLowerCase();
+ if(/^(mp4|mkv|avi|mov|webm|wmv|flv|m4v)$/.test(ext))return '<svg width=14 height=14 viewBox="0 0 16 16" style="flex-shrink:0"><rect x="1" y="2" width="14" height="12" rx="2" fill="none" stroke="#a855f7" stroke-width="1.4"/><polygon points="6.5,5.2 11.5,8 6.5,10.8" fill="#a855f7"/></svg>';
+ if(/^(jpg|jpeg|png|gif|webp|bmp|svg|ico)$/.test(ext))return '<svg width=14 height=14 viewBox="0 0 16 16" style="flex-shrink:0"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="#38bdf8" stroke-width="1.4"/><circle cx="5.2" cy="6" r="1.2" fill="#38bdf8"/><path d="M2.5 12l3.5-3.5 2.5 2.5 2.5-2.5 3 3.5z" fill="#38bdf8"/></svg>';
+ if(/^(zip|rar|7z|tar|gz|xz|bz2|zst)$/.test(ext))return '<svg width=14 height=14 viewBox="0 0 16 16" style="flex-shrink:0"><rect x="2" y="1.5" width="12" height="13" rx="1.5" fill="none" stroke="#f59e0b" stroke-width="1.4"/><path d="M7 2v12M7 4h2M7 7h2M7 10h2" stroke="#f59e0b" stroke-width="1.3"/></svg>';
+ return '<svg width=14 height=14 viewBox="0 0 16 16" style="flex-shrink:0"><path d="M3 1.5h7l3 3v10H3z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 7.5h5M5.5 10h5" stroke="currentColor" stroke-width="1.2"/></svg>';
+}
+async function inspectZip(){
+ clearPreview();
+ if(!window._popupUrl){ document.getElementById('zipInfo').textContent='No URL available for preview.'; return; }
+ var url=window._popupUrl;
+ var conn=document.querySelector('#links input:checked')?.value || document.querySelector('#links input')?.value;
+ if(!conn){ document.getElementById('zipInfo').textContent='Select a connection first.'; return; }
+ document.getElementById('estimate').textContent='Reading archive...';
+ try{
+  var v=await pywebview.api.preview(url,conn);
+ }catch(e){
+  clearPreview(); document.getElementById('zipInfo').textContent=String(e); return;
+ }
+ if(!v||v.supported===false){ clearPreview(); document.getElementById('zipInfo').textContent=v?.reason||'Preview unavailable.'; return; }
+ previewData=v;
+ var panel=document.getElementById('zipRows');
+ panel.innerHTML='<div class="zbar"><input type="checkbox" aria-label="Select all files"><span class="fname">Name ▴ <button type="button">Expand</button><button type="button">Collapse</button></span><span class="fsize">Total Size</span><span class="fprio">Download Priority</span></div>';
+ var root={el:panel,box:panel.querySelector('input'),dirs:new Map(),children:[]},nodes=[root];
+ function add(parent,name,folder,depth){
+   var el=document.createElement(folder?'details':'label'),row=folder?document.createElement('summary'):el;
+   if(folder)el.append(row);
+   row.style.paddingLeft=(Math.min(depth,6)*14+(folder?6:22))+'px';
+   var box=document.createElement('input'),title=document.createElement('span'),sz=document.createElement('small'),pr=document.createElement('small');
+   title.className='fname';title.innerHTML=fileTypeIcon(name,folder)+'<span></span>';title.lastChild.textContent=name;
+   sz.className='fsize';pr.className='fprio';pr.textContent='Normal';
+   box.type='checkbox';box.checked=true;box.setAttribute('aria-label','Select '+name);
+   row.append(box,title,sz,pr);parent.el.append(el);
+   var n={el,box,info:sz,prio:pr,dirs:new Map(),children:[]};
+   parent.children.push(n);nodes.push(n);return n;
+ }
+ v.entries.forEach(function(e,index){
+   var parts=e[0].split(/[\\/]/).filter(Boolean),name=parts.pop()||e[0],parent=root;
+   parts.forEach(function(part,depth){
+     if(!parent.dirs.has(part))parent.dirs.set(part,add(parent,part,true,depth));
+     parent=parent.dirs.get(part);
+   });
+   var n=add(parent,name,false,parts.length);
+   n.box.dataset.file='';n.box.value=index;n.size=e[1];n.count=1;n.info.textContent=fmtSize(e[1]);
+ });
+ function refresh(){
+   for(var i=nodes.length-1;i>=0;i--){
+     var n=nodes[i];
+     if(!n.children.length){if(n.prio)n.prio.textContent=n.box.checked?'Normal':'Skip';n.on=Number(n.box.checked);continue;}
+     n.count=n.on=n.size=0;
+     for(var c of n.children){n.count+=c.count;n.on+=c.on;n.size+=c.size;}
+     n.box.checked=n.on===n.count;n.box.indeterminate=n.on>0&&!n.box.checked;
+     if(n.info)n.info.textContent=fmtSize(n.size);
+     if(n.prio)n.prio.textContent=n.on===0?'Skip':n.on===n.count?'Normal':'Mixed';
+   }
+   estimate();
+ }
+ for(var n of nodes)(function(node){node.box.onchange=function(){
+   if(node.children.length)node.el.querySelectorAll('input[data-file]').forEach(function(inp){inp.checked=node.box.checked;});
+   refresh();
+ };})(n);
+ panel.querySelectorAll('.zbar button').forEach(function(btn,i){btn.onclick=function(){
+   panel.querySelectorAll('details').forEach(function(d){d.open=i===0;});
+ };});
+ refresh();
+}
+function toggleAll(cb){ document.querySelectorAll('#zipRows input[data-file]').forEach(x=>x.checked=cb.checked); estimate(); }
+function selection(){ return [...document.querySelectorAll('#zipRows input[data-file]:checked')].map(el=>previewData.entries[Number(el.value)]); }
+function estimate(){
+ if(!previewData) return;
+ var rows=selection(), output=rows.reduce((t,e)=>t+e[1],0);
+ var est=document.getElementById('estimate');
+ if(est) est.textContent = rows.length+' files, '+(output<1024?output+' B':(output/1024).toFixed(1)+' KiB')+' selected';
+}
+
+render(d.links,d.plan)
+const mo=el('moreopts'); if(mo) mo.onclick=()=>{ try{ pywebview.api.defer_to_app(el('name').value,el('folder').value,plan()); }catch(e){ el('error').textContent=String(e); } };
+document.addEventListener('change', e=>{ if(e.target && e.target.matches && e.target.matches('#zipRows input')) estimate(); });
+modeChanged();
+el('refresh').onclick=async()=>render(await api.adapters(),plan())
+el('strategy').onchange=()=>boxes().forEach(b=>b.nextElementSibling.hidden=el('strategy').value!=='custom')
+let edited=false
+el('name').oninput=()=>edited=true
+function suggest(){
+ if(d.done||edited)return
+ el('name').value=''
+ el('name').placeholder=d.name==='Download'?'Automatic':d.name
+}
+el('mode').addEventListener('change',()=>{modeChanged();suggest();});
+suggest()
+
+if(d.done){
+ el('heading').innerHTML='<b>✓</b> Download complete';el('name').readOnly=el('folder').readOnly=true;el('options').hidden=el('browse').hidden=true;el('again').hidden=false;
+ el('cancel').textContent='Close';el('later').textContent='Open folder';el('start').textContent='Open';
+}
+if(d.renewals?.length){
+ el('refresh').hidden=false
+ for(const row of d.renewals)el('jobs').append(new Option(row.label,row.id))
+ el('renewJob').onclick=async()=>{
+ if(!confirm('Replace this job’s link? Kestrel will verify on resume.'))return
+ const msg=await api.finish('renew','','',{renew:el('jobs').value},false)
+ if(msg)el('error').textContent=msg
+ }
+}
+el('browse').onclick=async()=>{let v=await api.browse();if(v)el('folder').value=v}
+for(const id of ['cancel','later','start'])el(id).onclick=async()=>{
+ document.querySelectorAll('footer button').forEach(b=>b.disabled=true)
+ let msg=await api.finish(id,el('name').value,el('folder').value,plan(),d.done?el('hide').checked:el('remember').checked)
+ if(msg){el('error').textContent=msg;document.querySelectorAll('footer button').forEach(b=>b.disabled=false)}
+}
+document.onkeydown=e=>{if(e.key==='Escape')el('cancel').click()}
+Object.assign(window,{render,boxes,plan,clearPreview,modeChanged,inspectZip,toggleAll});document.body.dataset.ready='yes'
+})
+</script>

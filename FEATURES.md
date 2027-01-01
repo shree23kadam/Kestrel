@@ -16,17 +16,20 @@ Every release must diff against this file and list any removals for approval.
 - Auto-detect and extract archives (ZIP, TAR, 7z, RAR, multipart)
 - Download only (save file as-is, no extraction) — mode: file
 - Advanced archive (stage then extract, passwords, multi-part, strict Defender scan)
-- Force archive type (ZIP/TAR) via checkbox
+- Force archive type via checkbox + dropdown (ZIP/TAR/RAR/7Z/TAR.GZ/TGZ/GZ/TAR.XZ/TXZ/TAR.BZ2/TBZ2/TAR.ZST/TZST)
 - ZIP preview & select files (inspectZip → showFiles → selection)
 - Torrent file selection (torrentPreview)
 - File selection in download-accept popup (compact tree)
-- Unsupported format fallback message (7z/RAR/compressed TAR)
+- Archive file listing via Worker.exe list (SharpCompress) for non-ZIP/TAR formats
+- Generic fallback message for unrecognized/failed archive previews (supersedes 5.8.5 unsupported-format message for 7z/RAR/compressed TAR; user-approved Rule 5)
+- RAR4/RAR5 magic detection at offset 0, header-name extraction, traversal/unsafe-name rejection, header-encryption clear error
+- Best-effort extract-while-downloading for eligible RAR/7z/tar.* jobs (safe fallback to staged download-then-extract)
 
 ## Output modes
 - Autodetect and extract (default)
 - Download only — save file as-is
 - Advanced archive
-- Force archive type checkbox (ZIP/TAR)
+- Force archive type checkbox + dropdown (ZIP/TAR/RAR/7Z/TAR.GZ/TGZ/GZ/TAR.XZ/TXZ/TAR.BZ2/TBZ2/TAR.ZST/TZST)
 - Torrent (hidden, auto when .torrent/magnet loaded)
 
 ## Verification & resume

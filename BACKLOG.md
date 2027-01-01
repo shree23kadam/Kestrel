@@ -1,5 +1,15 @@
 # Kestrel backlog
 
+## Implemented in 5.8.6
+
+- Fast reconnect resume: in-process verified-prefix anchor (keyed by state.json path + stage size/mtime) skips re-hashing already-verified bytes on same-process verify/reconnect; `state.json` keeps byte-0 rolling hash/block invariants so cold starts/external changes still verify from byte 0. Expected-SHA256 jobs still use full byte-0 verification.
+- Verify UX: kept `Written <done>/<total>` visible during verify with a separate verification meter; `Resume`/`Verify & continue` remain normal path, added `Full re-check` for intentional byte-0 re-verification.
+- Archive refinement: expanded archive preview/force-extract to ZIP/TAR/RAR/7Z/TAR.GZ/TGZ/GZ/TAR.XZ/TXZ/TAR.BZ2/TBZ2/TAR.ZST/TZST using Worker `list` (SharpCompress) for non-ZIP/TAR formats; staged extraction prunes unselected files.
+- RAR pipeline: detect RAR4/RAR5 signatures at offset 0 (no EOCD/footer scan), read entry names from libarchive headers, sanitize traversal/unsafe names, one output stream per header, clear error on header encryption; no raw single-stream RAR fallback.
+- Extract-while-downloading (best effort): eligible single-file/non-multipart/no-password/no-selection/no-strict/no-SHA/no-existing-partial RAR/7z/tar.* jobs download sequentially to a temp archive while `Worker.exe follow` extracts; falls back to staged download-then-extract when stream parsing/resume state is incompatible.
+- Tests: added `test_fast_resume.py` and `test_archive_refinement.py`; source suite 177 pass, packaged self-test 142 pass, smoke pass.
+
+
 ## Implemented in 5.8.2
 
 - Streaming ZIP resume fix: `Verify & continue` and Resume reuse completed entries and the CRC-checked prefix of the unfinished entry instead of restarting that entry from byte zero. Per-entry `{size, crc}` checkpoints are saved every 32 MiB and on cancellation; legacy partial files without a checkpoint are verified against the decompressed archive prefix before appending, and corrupt prefixes are discarded. `done` / `verified` are monotonic across resume. Shared extension stays at `5.2.5`.
